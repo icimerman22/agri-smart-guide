@@ -16,6 +16,8 @@ import '../../plots/data/plot_repository.dart';
 import '../../plots/presentation/plot_list_screen.dart';
 import '../../tasks/domain/task_repository.dart';
 import '../../tasks/presentation/task_list_screen.dart';
+import '../../weather/data/weather_repository.dart';
+import '../../weather/presentation/weather_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({
@@ -96,6 +98,20 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
+  void _openWeather(BuildContext context) {
+    final userId = authService.currentUser?.uid;
+    final plotRepository = PlotRepository();
+
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => WeatherScreen(
+          weatherRepository: WeatherRepository(),
+          plotsStream: userId != null ? plotRepository.getPlots(userId) : null,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final user = authService.currentUser;
@@ -141,29 +157,27 @@ class HomeScreen extends StatelessWidget {
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 32),
-
               AppButton(
                 text: 'Katalog kultura',
                 onPressed: () => _openCropCatalog(context),
               ),
-
               const SizedBox(height: 12),
-
               AppButton(
                 text: 'Moje parcele',
                 onPressed: () => _openPlotList(context),
               ),
-
               const SizedBox(height: 12),
-
               AppButton(
                 key: PlantingKeys.openPlantingList,
                 text: 'Moje sadnje',
                 onPressed: () => _openPlantingList(context),
               ),
-
               const SizedBox(height: 12),
-
+              AppButton(
+                text: 'Vremenska prognoza',
+                onPressed: () => _openWeather(context),
+              ),
+              const SizedBox(height: 12),
               AppButton(
                 text: 'Zadaci',
                 onPressed: user == null
