@@ -18,6 +18,7 @@ import '../../tasks/domain/task_repository.dart';
 import '../../tasks/presentation/task_list_screen.dart';
 import '../../weather/data/weather_repository.dart';
 import '../../weather/presentation/weather_screen.dart';
+import '../../soil/presentation/soil_form_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({
@@ -112,6 +113,17 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
+  void _openSoilForm(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => SoilFormScreen(
+          authService: authService,
+          plotRepository: PlotRepository(),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final user = authService.currentUser;
@@ -167,11 +179,21 @@ class HomeScreen extends StatelessWidget {
                 onPressed: () => _openPlotList(context),
               ),
               const SizedBox(height: 12),
+              const SizedBox(height: 12),
+
+              AppButton(
+                text: 'Podaci o tlu',
+                onPressed: user == null
+                    ? null
+                    : () => _openSoilForm(context),
+              ),
+              const SizedBox(height: 12),
               AppButton(
                 key: PlantingKeys.openPlantingList,
                 text: 'Moje sadnje',
                 onPressed: () => _openPlantingList(context),
               ),
+
               const SizedBox(height: 12),
               AppButton(
                 text: 'Vremenska prognoza',
