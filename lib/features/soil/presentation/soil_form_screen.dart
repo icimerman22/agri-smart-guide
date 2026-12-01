@@ -4,16 +4,22 @@ import 'package:flutter/material.dart';
 import '../../auth/domain/auth_service.dart';
 import '../../plots/data/plot_repository.dart';
 import '../../plots/domain/plot_model.dart';
+import '../data/soil_repository.dart';
+import '../domain/soil_record.dart';
 
 class SoilFormScreen extends StatefulWidget {
   const SoilFormScreen({
     super.key,
     required this.authService,
     required this.plotRepository,
+    required this.soilRepository,
+    this.recordToEdit,
   });
 
   final AuthService authService;
   final PlotRepository plotRepository;
+  final SoilRepository soilRepository;
+  final SoilRecord? recordToEdit;
 
   @override
   State<SoilFormScreen> createState() => _SoilFormScreenState();
@@ -22,16 +28,27 @@ class SoilFormScreen extends StatefulWidget {
 class _SoilFormScreenState extends State<SoilFormScreen> {
   final _formKey = GlobalKey<FormState>();
 
-  final _phController = TextEditingController();
-  final _moistureController = TextEditingController();
+  late final TextEditingController _phController;
+  late final TextEditingController _moistureController;
 
   Stream<List<Plot>>? _plotsStream;
   String? _selectedParcelId;
+  bool _isSaving = false;
+  bool get _isEditing => widget.recordToEdit != null;
 
   @override
   void initState() {
     super.initState();
+    final record = widget.recordToEdit;
+    _selectedParcelId = record?.parcelId;
 
+    _phController = TextEditingController(
+      text: record?.ph.toString() ?? '',
+    );
+
+    _moistureController = TextEditingController(
+      text: record?.moisturePercent.toString() ?? '',
+    );
     final user = widget.authService.currentUser;
 
     if (user != null) {
@@ -90,6 +107,68 @@ class _SoilFormScreenState extends State<SoilFormScreen> {
     return null;
   }
 
+  Future<void> _save() async {
+    if (_isSaving || !_formKey.currentState!.validate()) {
+      return;
+    }
+
+    final user = widget.authService.currentUser;
+    final parcelId = _selectedParcelId;
+
+    if (user == null || parcelId == null) {
+      return;
+    }
+
+    final ph = _parseNumber(_phController.text)!;
+    final moisture =
+    _parseNumber(_moistureController.text)!;
+
+    setState(() {
+      _isSaving = true;
+    });
+
+    try {
+      final record = widget.recordToEdit;
+
+      if (record == null) {
+        await widget.soilRepository.addRecord(
+          ownerId: user.uid,
+          parcelId: parcelId,
+          ph: ph,
+          moisturePercent: moisture,
+        );
+      } else {
+        await widget.soilRepository.updateRecord(
+          ownerId: user.uid,
+          recordId: record.id,
+          parcelId: parcelId,
+          ph: ph,
+          moisturePercent: moisture,
+        );
+      }
+
+      if (!mounted) return;
+
+      Navigator.of(context).pop(true);
+    } catch (error) {
+      if (!mounted) return;
+
+      final message = error is SoilException
+          ? error.message
+          : 'Spremanje podataka o tlu nije uspjelo: $error';
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(message)),
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isSaving = false;
+        });
+      }
+    }
+  }
+
   void _validateEntry() {
     if (!_formKey.currentState!.validate()) {
       return;
@@ -125,9 +204,11 @@ class _SoilFormScreenState extends State<SoilFormScreen> {
       child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          const Text(
-            'Evidencija podataka o tlu',
-            style: TextStyle(
+          Text(
+            _isEditing
+                ? 'Uredi podatke o tlu'
+                : 'Novo mjerenje tla',
+            style: const TextStyle(
               fontSize: 22,
               fontWeight: FontWeight.bold,
             ),
@@ -143,6 +224,7 @@ class _SoilFormScreenState extends State<SoilFormScreen> {
           const SizedBox(height: 24),
 
           DropdownButtonFormField<String>(
+            key: ValueKey(selectedId),
             initialValue: selectedId,
             isExpanded: true,
             decoration: const InputDecoration(
@@ -157,7 +239,9 @@ class _SoilFormScreenState extends State<SoilFormScreen> {
                   child: Text(plot.name),
                 ),
             ],
-            onChanged: (value) {
+            onChanged:_isSaving
+                ? null
+                : (value) {
               setState(() {
                 _selectedParcelId = value;
               });
@@ -174,6 +258,7 @@ class _SoilFormScreenState extends State<SoilFormScreen> {
 
           TextFormField(
             controller: _phController,
+            enabled: !_isSaving,
             keyboardType: const TextInputType.numberWithOptions(
               decimal: true,
             ),
@@ -191,6 +276,7 @@ class _SoilFormScreenState extends State<SoilFormScreen> {
 
           TextFormField(
             controller: _moistureController,
+            enabled: !_isSaving,
             keyboardType: const TextInputType.numberWithOptions(
               decimal: true,
             ),
@@ -207,9 +293,23 @@ class _SoilFormScreenState extends State<SoilFormScreen> {
           const SizedBox(height: 32),
 
           FilledButton.icon(
-            onPressed: _validateEntry,
-            icon: const Icon(Icons.check_circle_outline),
-            label: const Text('Provjeri unos'),
+            onPressed: _isSaving ? null : _save,
+            icon: _isSaving
+                ? const SizedBox(
+              width: 18,
+              height: 18,
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+              ),
+            )
+                : const Icon(Icons.save_outlined),
+            label: Text(
+              _isSaving
+                  ? 'Spremanje...'
+                  : _isEditing
+                  ? 'Spremi promjene'
+                  : 'Spremi mjerenje',
+            ),
           ),
         ],
       ),
