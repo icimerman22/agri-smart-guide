@@ -18,7 +18,8 @@ import '../../tasks/domain/task_repository.dart';
 import '../../tasks/presentation/task_list_screen.dart';
 import '../../weather/data/weather_repository.dart';
 import '../../weather/presentation/weather_screen.dart';
-
+import '../../soil/presentation/soil_records_screen.dart';
+import '../../soil/data/soil_repository.dart';
 class HomeScreen extends StatelessWidget {
   const HomeScreen({
     super.key,
@@ -112,6 +113,18 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
+  void _openSoilRecords(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => SoilRecordsScreen(
+          authService: authService,
+          plotRepository: PlotRepository(),
+            soilRepository: SoilRepository()
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final user = authService.currentUser;
@@ -167,11 +180,20 @@ class HomeScreen extends StatelessWidget {
                 onPressed: () => _openPlotList(context),
               ),
               const SizedBox(height: 12),
+
+              AppButton(
+                text: 'Podaci o tlu',
+                onPressed: user == null
+                    ? null
+                    : () => _openSoilRecords(context),
+              ),
+              const SizedBox(height: 12),
               AppButton(
                 key: PlantingKeys.openPlantingList,
                 text: 'Moje sadnje',
                 onPressed: () => _openPlantingList(context),
               ),
+
               const SizedBox(height: 12),
               AppButton(
                 text: 'Vremenska prognoza',
