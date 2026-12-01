@@ -123,8 +123,8 @@ class PlotListScreen extends StatelessWidget {
             ),
           );
         },
-        child: const Icon(Icons.add),
         tooltip: 'Dodaj parcelu',
+        child: const Icon(Icons.add),
       ),
     );
   }

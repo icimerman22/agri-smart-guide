@@ -169,29 +169,6 @@ class _SoilFormScreenState extends State<SoilFormScreen> {
     }
   }
 
-  void _validateEntry() {
-    if (!_formKey.currentState!.validate()) {
-      return;
-    }
-
-    if (_selectedParcelId == null) {
-      return;
-    }
-
-    final ph = _parseNumber(_phController.text)!;
-    final moisture = _parseNumber(_moistureController.text)!;
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          'Unos je ispravan: pH $ph, '
-              'vlažnost $moisture %. '
-              'Spremanje podataka dodajemo u ASG-90.',
-        ),
-      ),
-    );
-  }
-
   Widget _buildForm(List<Plot> plots) {
     final selectedId = plots.any(
           (plot) => plot.id == _selectedParcelId,
