@@ -58,6 +58,74 @@ void main() {
       expect(forecast.daily.first.minTemperature, 4.0);
     });
 
+    test('traži i parsira oborine i najveći vjetar po danu', () async {
+      final mockClient = MockClient((request) async {
+        final daily = request.url.queryParameters['daily']!.split(',');
+        expect(
+          daily,
+          containsAll([
+            'precipitation_sum',
+            'precipitation_probability_max',
+            'wind_speed_10m_max',
+          ]),
+        );
+
+        final payload = {
+          'latitude': 46.384,
+          'longitude': 16.438,
+          'current': {'temperature_2m': 10.0, 'weather_code': 61},
+          'daily': {
+            'time': ['2026-12-02', '2026-12-03'],
+            'weather_code': [61, 0],
+            'temperature_2m_max': [9.0, 7.0],
+            'temperature_2m_min': [3.0, -1.0],
+            'precipitation_sum': [8.4, 0.0],
+            'precipitation_probability_max': [90, 5],
+            'wind_speed_10m_max': [24.5, 6.1],
+          },
+        };
+        return http.Response(jsonEncode(payload), 200);
+      });
+
+      final forecast = await WeatherRepository(client: mockClient)
+          .getForecast(latitude: 46.384, longitude: 16.438);
+
+      expect(forecast.daily[0].precipitationSum, 8.4);
+      expect(forecast.daily[0].precipitationProbability, 90);
+      expect(forecast.daily[0].maxWindSpeed, 24.5);
+      expect(forecast.daily[1].precipitationSum, 0.0);
+      expect(forecast.daily[1].precipitationProbability, 5);
+      expect(forecast.daily[1].maxWindSpeed, 6.1);
+    });
+
+    test('nedostajuće oborine i vjetar postaju null bez greške', () async {
+      final mockClient = MockClient((request) async {
+        final payload = {
+          'latitude': 46.384,
+          'longitude': 16.438,
+          'current': {'temperature_2m': 10.0, 'weather_code': 3},
+          'daily': {
+            'time': ['2026-12-02', '2026-12-03'],
+            'weather_code': [3, 3],
+            'temperature_2m_max': [9.0, 8.0],
+            'temperature_2m_min': [3.0, 2.0],
+            // Cijeli niz vjerojatnosti i vjetra nedostaje,
+            // a za drugi dan nema količine oborina.
+            'precipitation_sum': [1.2, null],
+          },
+        };
+        return http.Response(jsonEncode(payload), 200);
+      });
+
+      final forecast = await WeatherRepository(client: mockClient)
+          .getForecast(latitude: 46.384, longitude: 16.438);
+
+      expect(forecast.daily[0].precipitationSum, 1.2);
+      expect(forecast.daily[1].precipitationSum, isNull);
+      expect(forecast.daily[0].precipitationProbability, isNull);
+      expect(forecast.daily[0].maxWindSpeed, isNull);
+    });
+
     test('baca WeatherException kada API vrati grešku (npr. 500)', () async {
       final mockClient = MockClient((request) async {
         return http.Response('Internal Server Error', 500);
