@@ -1,5 +1,6 @@
 import '../daily_conditions.dart';
 import '../missing_data.dart';
+import '../weather_codes.dart';
 import '../weather_recommendation.dart';
 import '../weather_recommendation_rule.dart';
 
@@ -23,6 +24,9 @@ class SprayingRule extends WeatherRecommendationRule {
   /// Brzina vjetra (km/h) od koje se savjetuje oprez.
   static const double windCautionKmh = 15.0;
 
+  /// Najviša dnevna temperatura (°C) ispod koje sredstvo ne djeluje dobro.
+  static const double minEffectiveTemperature = 5.0;
+
   @override
   RecommendationActivity get activity => RecommendationActivity.spraying;
 
@@ -31,6 +35,35 @@ class SprayingRule extends WeatherRecommendationRule {
     final rain = day.precipitationSum;
     final probability = day.precipitationProbability;
     final wind = day.maxWindSpeed;
+
+    // Snijeg, nevrijeme i hladnoća ovise samo o kodu i temperaturi, pa
+    // vrijede i kad podaci o oborinama i vjetru nedostaju.
+    if (WeatherCodes.snow.contains(day.weatherCode)) {
+      return _recommend(
+        day,
+        RecommendationLevel.avoid,
+        'Odgodite prskanje',
+        'Najavljen je snijeg.',
+      );
+    }
+    if (WeatherCodes.thunderstorm.contains(day.weatherCode)) {
+      return _recommend(
+        day,
+        RecommendationLevel.avoid,
+        'Odgodite prskanje',
+        'Najavljeno je grmljavinsko nevrijeme.',
+      );
+    }
+    if (day.maxTemperature < minEffectiveTemperature) {
+      return _recommend(
+        day,
+        RecommendationLevel.avoid,
+        'Odgodite prskanje',
+        'Najviša temperatura ${day.maxTemperature.toStringAsFixed(0)} °C, '
+            'prehladno za djelovanje sredstva.',
+      );
+    }
+
     if (rain == null && probability == null && wind == null) return null;
 
     // Razlog za odgodu vrijedi i kad ostali podaci nedostaju.

@@ -68,6 +68,42 @@ void main() {
       );
     });
 
+    test('odgađa prskanje kad je prehladno, i bez podataka o kiši', () {
+      final result = rule.evaluate(
+        day(
+          minTemperature: -7,
+          maxTemperature: -1,
+          precipitationSum: null,
+          precipitationProbability: null,
+          maxWindSpeed: null,
+        ),
+      )!;
+      expect(result.level, RecommendationLevel.avoid);
+      expect(
+        result.reason,
+        'Najviša temperatura -1 °C, prehladno za djelovanje sredstva.',
+      );
+    });
+
+    test('odgađa prskanje kad je najavljen snijeg uz 0 mm oborina', () {
+      final result = rule.evaluate(
+        day(weatherCode: 73, maxTemperature: 6, precipitationSum: 0),
+      )!;
+      expect(result.level, RecommendationLevel.avoid);
+      expect(result.reason, 'Najavljen je snijeg.');
+    });
+
+    test('odgađa prskanje uz grmljavinu', () {
+      final result = rule.evaluate(day(weatherCode: 95))!;
+      expect(result.level, RecommendationLevel.avoid);
+      expect(result.reason, contains('grmljavinsko'));
+    });
+
+    test('na 5 °C prskanje je opet moguće', () {
+      final result = rule.evaluate(day(maxTemperature: 5))!;
+      expect(result.level, RecommendationLevel.favorable);
+    });
+
     test('oprez s oznakom kad nedostaje dio podataka', () {
       final result = rule.evaluate(day(maxWindSpeed: null))!;
       expect(result.level, RecommendationLevel.caution);

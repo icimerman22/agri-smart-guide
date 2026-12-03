@@ -1,5 +1,6 @@
 import '../daily_conditions.dart';
 import '../missing_data.dart';
+import '../weather_codes.dart';
 import '../weather_recommendation.dart';
 import '../weather_recommendation_rule.dart';
 
@@ -7,12 +8,6 @@ import '../weather_recommendation_rule.dart';
 /// snijegu, oborinama i vjetru.
 class FieldWorkRule extends WeatherRecommendationRule {
   const FieldWorkRule();
-
-  /// WMO kodovi grmljavinskog nevremena.
-  static const Set<int> thunderstormCodes = {95, 96, 99};
-
-  /// WMO kodovi snijega i snježnih pljuskova.
-  static const Set<int> snowCodes = {71, 73, 75, 77, 85, 86};
 
   /// Količina oborina (mm) od koje je tlo preraskvašeno za radove.
   static const double heavyRainMm = 10.0;
@@ -28,7 +23,7 @@ class FieldWorkRule extends WeatherRecommendationRule {
 
   @override
   WeatherRecommendation? evaluate(DailyConditions day) {
-    if (thunderstormCodes.contains(day.weatherCode)) {
+    if (WeatherCodes.thunderstorm.contains(day.weatherCode)) {
       return _recommend(
         day,
         RecommendationLevel.avoid,
@@ -36,7 +31,7 @@ class FieldWorkRule extends WeatherRecommendationRule {
         'Najavljeno je grmljavinsko nevrijeme.',
       );
     }
-    if (snowCodes.contains(day.weatherCode)) {
+    if (WeatherCodes.snow.contains(day.weatherCode)) {
       return _recommend(
         day,
         RecommendationLevel.avoid,
