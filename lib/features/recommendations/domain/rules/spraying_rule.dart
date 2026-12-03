@@ -1,0 +1,90 @@
+import '../daily_conditions.dart';
+import '../weather_recommendation.dart';
+import '../weather_recommendation_rule.dart';
+
+/// Prskanje zaštitnim sredstvima: kiša ispire sredstvo, a vjetar ga nosi
+/// izvan parcele.
+class SprayingRule extends WeatherRecommendationRule {
+  const SprayingRule();
+
+  /// Količina oborina (mm) od koje se prskanje odgađa.
+  static const double rainAvoidMm = 1.0;
+
+  /// Vjerojatnost oborina (%) od koje se prskanje odgađa.
+  static const int rainAvoidProbability = 60;
+
+  /// Vjerojatnost oborina (%) od koje se savjetuje oprez.
+  static const int rainCautionProbability = 30;
+
+  /// Brzina vjetra (km/h) od koje se prskanje odgađa.
+  static const double windAvoidKmh = 20.0;
+
+  /// Brzina vjetra (km/h) od koje se savjetuje oprez.
+  static const double windCautionKmh = 15.0;
+
+  @override
+  RecommendationActivity get activity => RecommendationActivity.spraying;
+
+  @override
+  WeatherRecommendation? evaluate(DailyConditions day) {
+    final rain = day.precipitationSum;
+    final probability = day.precipitationProbability;
+    final wind = day.maxWindSpeed;
+    if (rain == null || probability == null || wind == null) return null;
+
+    if (rain >= rainAvoidMm) {
+      return _recommend(
+        day,
+        RecommendationLevel.avoid,
+        'Odgodite prskanje',
+        'Očekuje se ${rain.toStringAsFixed(1)} mm oborina.',
+      );
+    }
+    if (probability >= rainAvoidProbability) {
+      return _recommend(
+        day,
+        RecommendationLevel.avoid,
+        'Odgodite prskanje',
+        'Vjerojatnost oborina je $probability %.',
+      );
+    }
+    if (wind >= windAvoidKmh) {
+      return _recommend(
+        day,
+        RecommendationLevel.avoid,
+        'Odgodite prskanje',
+        'Vjetar do ${wind.toStringAsFixed(0)} km/h raznosi sredstvo.',
+      );
+    }
+    if (probability >= rainCautionProbability || wind >= windCautionKmh) {
+      return _recommend(
+        day,
+        RecommendationLevel.caution,
+        'Prskajte uz oprez',
+        'Vjerojatnost oborina $probability %, '
+            'vjetar do ${wind.toStringAsFixed(0)} km/h.',
+      );
+    }
+    return _recommend(
+      day,
+      RecommendationLevel.favorable,
+      'Povoljni uvjeti za prskanje',
+      'Bez oborina, vjetar do ${wind.toStringAsFixed(0)} km/h.',
+    );
+  }
+
+  WeatherRecommendation _recommend(
+    DailyConditions day,
+    RecommendationLevel level,
+    String message,
+    String reason,
+  ) {
+    return WeatherRecommendation(
+      date: day.date,
+      activity: activity,
+      level: level,
+      message: message,
+      reason: reason,
+    );
+  }
+}
