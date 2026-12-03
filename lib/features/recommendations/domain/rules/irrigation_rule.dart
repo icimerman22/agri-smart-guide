@@ -1,4 +1,5 @@
 import '../daily_conditions.dart';
+import '../missing_data.dart';
 import '../weather_recommendation.dart';
 import '../weather_recommendation_rule.dart';
 
@@ -34,8 +35,21 @@ class IrrigationRule extends WeatherRecommendationRule {
       );
     }
 
+    final isHot = day.maxTemperature >= hotDayTemperature;
     final rain = day.precipitationSum;
-    if (rain == null) return null;
+
+    // Za vrućeg dana bez podatka o kiši ipak upozoravamo, uz oznaku.
+    if (rain == null) {
+      if (!isHot) return null;
+      return _recommend(
+        day,
+        RecommendationLevel.caution,
+        'Provjerite vlažnost tla prije navodnjavanja',
+        'Vruće, do ${day.maxTemperature.toStringAsFixed(0)} °C. '
+            '${missingDataReason(['količini oborina'])}',
+        incomplete: true,
+      );
+    }
 
     if (rain >= rainSufficientMm) {
       return _recommend(
@@ -45,7 +59,7 @@ class IrrigationRule extends WeatherRecommendationRule {
         'Očekuje se ${rain.toStringAsFixed(1)} mm oborina.',
       );
     }
-    if (rain < dryDayMaxMm && day.maxTemperature >= hotDayTemperature) {
+    if (rain < dryDayMaxMm && isHot) {
       return _recommend(
         day,
         RecommendationLevel.favorable,
@@ -60,14 +74,16 @@ class IrrigationRule extends WeatherRecommendationRule {
     DailyConditions day,
     RecommendationLevel level,
     String message,
-    String reason,
-  ) {
+    String reason, {
+    bool incomplete = false,
+  }) {
     return WeatherRecommendation(
       date: day.date,
       activity: activity,
       level: level,
       message: message,
       reason: reason,
+      basedOnIncompleteData: incomplete,
     );
   }
 }

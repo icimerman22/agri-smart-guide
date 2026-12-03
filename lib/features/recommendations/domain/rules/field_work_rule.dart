@@ -1,4 +1,5 @@
 import '../daily_conditions.dart';
+import '../missing_data.dart';
 import '../weather_recommendation.dart';
 import '../weather_recommendation_rule.dart';
 
@@ -46,9 +47,9 @@ class FieldWorkRule extends WeatherRecommendationRule {
 
     final rain = day.precipitationSum;
     final wind = day.maxWindSpeed;
-    if (rain == null || wind == null) return null;
+    if (rain == null && wind == null) return null;
 
-    if (rain >= heavyRainMm) {
+    if (rain != null && rain >= heavyRainMm) {
       return _recommend(
         day,
         RecommendationLevel.avoid,
@@ -57,36 +58,66 @@ class FieldWorkRule extends WeatherRecommendationRule {
             'preraskvašeno.',
       );
     }
-    if (rain >= moderateRainMm || wind >= strongWindKmh) {
+
+    final known = _knownValues(rain, wind);
+    if ((rain != null && rain >= moderateRainMm) ||
+        (wind != null && wind >= strongWindKmh)) {
       return _recommend(
         day,
         RecommendationLevel.caution,
         'Radove planirajte uz oprez',
-        'Oborine ${rain.toStringAsFixed(1)} mm, '
-            'vjetar do ${wind.toStringAsFixed(0)} km/h.',
+        known,
       );
     }
+
+    // Bez svih podataka ne možemo tvrditi da su uvjeti povoljni.
+    final missing = [
+      if (rain == null) 'količini oborina',
+      if (wind == null) 'vjetru',
+    ];
+    if (missing.isNotEmpty) {
+      return _recommend(
+        day,
+        RecommendationLevel.caution,
+        'Provjerite uvjete prije radova',
+        '$known ${missingDataReason(missing)}',
+        incomplete: true,
+      );
+    }
+
     return _recommend(
       day,
       RecommendationLevel.favorable,
       'Povoljni uvjeti za radove na otvorenom',
-      'Oborine ${rain.toStringAsFixed(1)} mm, '
-          'vjetar do ${wind.toStringAsFixed(0)} km/h.',
+      known,
     );
+  }
+
+  /// Opis poznatih vrijednosti, npr. "Oborine 3.0 mm, vjetar do 8 km/h."
+  String _knownValues(double? rain, double? wind) {
+    final parts = [
+      if (rain != null) 'Oborine ${rain.toStringAsFixed(1)} mm',
+      if (wind != null)
+        '${rain != null ? 'vjetar' : 'Vjetar'} do '
+            '${wind.toStringAsFixed(0)} km/h',
+    ];
+    return '${parts.join(', ')}.';
   }
 
   WeatherRecommendation _recommend(
     DailyConditions day,
     RecommendationLevel level,
     String message,
-    String reason,
-  ) {
+    String reason, {
+    bool incomplete = false,
+  }) {
     return WeatherRecommendation(
       date: day.date,
       activity: activity,
       level: level,
       message: message,
       reason: reason,
+      basedOnIncompleteData: incomplete,
     );
   }
 }

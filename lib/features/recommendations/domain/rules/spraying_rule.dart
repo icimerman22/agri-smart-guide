@@ -1,4 +1,5 @@
 import '../daily_conditions.dart';
+import '../missing_data.dart';
 import '../weather_recommendation.dart';
 import '../weather_recommendation_rule.dart';
 
@@ -30,9 +31,10 @@ class SprayingRule extends WeatherRecommendationRule {
     final rain = day.precipitationSum;
     final probability = day.precipitationProbability;
     final wind = day.maxWindSpeed;
-    if (rain == null || probability == null || wind == null) return null;
+    if (rain == null && probability == null && wind == null) return null;
 
-    if (rain >= rainAvoidMm) {
+    // Razlog za odgodu vrijedi i kad ostali podaci nedostaju.
+    if (rain != null && rain >= rainAvoidMm) {
       return _recommend(
         day,
         RecommendationLevel.avoid,
@@ -40,7 +42,7 @@ class SprayingRule extends WeatherRecommendationRule {
         'Očekuje se ${rain.toStringAsFixed(1)} mm oborina.',
       );
     }
-    if (probability >= rainAvoidProbability) {
+    if (probability != null && probability >= rainAvoidProbability) {
       return _recommend(
         day,
         RecommendationLevel.avoid,
@@ -48,7 +50,7 @@ class SprayingRule extends WeatherRecommendationRule {
         'Vjerojatnost oborina je $probability %.',
       );
     }
-    if (wind >= windAvoidKmh) {
+    if (wind != null && wind >= windAvoidKmh) {
       return _recommend(
         day,
         RecommendationLevel.avoid,
@@ -56,6 +58,22 @@ class SprayingRule extends WeatherRecommendationRule {
         'Vjetar do ${wind.toStringAsFixed(0)} km/h raznosi sredstvo.',
       );
     }
+
+    // Bez svih podataka ne možemo tvrditi da su uvjeti povoljni.
+    if (rain == null || probability == null || wind == null) {
+      return _recommend(
+        day,
+        RecommendationLevel.caution,
+        'Provjerite uvjete prije prskanja',
+        missingDataReason([
+          if (rain == null) 'količini oborina',
+          if (probability == null) 'vjerojatnosti oborina',
+          if (wind == null) 'vjetru',
+        ]),
+        incomplete: true,
+      );
+    }
+
     if (probability >= rainCautionProbability || wind >= windCautionKmh) {
       return _recommend(
         day,
@@ -77,14 +95,16 @@ class SprayingRule extends WeatherRecommendationRule {
     DailyConditions day,
     RecommendationLevel level,
     String message,
-    String reason,
-  ) {
+    String reason, {
+    bool incomplete = false,
+  }) {
     return WeatherRecommendation(
       date: day.date,
       activity: activity,
       level: level,
       message: message,
       reason: reason,
+      basedOnIncompleteData: incomplete,
     );
   }
 }

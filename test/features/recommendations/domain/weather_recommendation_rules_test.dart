@@ -1,4 +1,5 @@
 import 'package:agri_smart_guide/features/recommendations/domain/daily_conditions.dart';
+import 'package:agri_smart_guide/features/recommendations/domain/missing_data.dart';
 import 'package:agri_smart_guide/features/recommendations/domain/rules/field_work_rule.dart';
 import 'package:agri_smart_guide/features/recommendations/domain/rules/frost_rule.dart';
 import 'package:agri_smart_guide/features/recommendations/domain/rules/irrigation_rule.dart';
@@ -67,10 +68,32 @@ void main() {
       );
     });
 
-    test('nema preporuke kad nedostaju oborine ili vjetar', () {
-      expect(rule.evaluate(day(precipitationSum: null)), isNull);
-      expect(rule.evaluate(day(precipitationProbability: null)), isNull);
-      expect(rule.evaluate(day(maxWindSpeed: null)), isNull);
+    test('oprez s oznakom kad nedostaje dio podataka', () {
+      final result = rule.evaluate(day(maxWindSpeed: null))!;
+      expect(result.level, RecommendationLevel.caution);
+      expect(result.basedOnIncompleteData, isTrue);
+      expect(result.reason, 'Nedostaje podatak o vjetru.');
+    });
+
+    test('odgađa prskanje zbog kiše i kad nedostaje vjetar', () {
+      final result = rule.evaluate(
+        day(precipitationSum: 8.4, maxWindSpeed: null),
+      )!;
+      expect(result.level, RecommendationLevel.avoid);
+      expect(result.basedOnIncompleteData, isFalse);
+    });
+
+    test('nema preporuke kad nedostaju svi podaci', () {
+      expect(
+        rule.evaluate(
+          day(
+            precipitationSum: null,
+            precipitationProbability: null,
+            maxWindSpeed: null,
+          ),
+        ),
+        isNull,
+      );
     });
   });
 
@@ -102,11 +125,17 @@ void main() {
       expect(rule.evaluate(day()), isNull);
     });
 
-    test('nema preporuke kad nedostaju oborine', () {
-      expect(
-        rule.evaluate(day(maxTemperature: 31, precipitationSum: null)),
-        isNull,
-      );
+    test('za vrućeg dana bez podatka o kiši savjetuje provjeru tla', () {
+      final result = rule.evaluate(
+        day(maxTemperature: 31, precipitationSum: null),
+      )!;
+      expect(result.level, RecommendationLevel.caution);
+      expect(result.basedOnIncompleteData, isTrue);
+      expect(result.reason, contains('Nedostaje podatak o količini oborina.'));
+    });
+
+    test('nema preporuke za umjeren dan bez podatka o kiši', () {
+      expect(rule.evaluate(day(precipitationSum: null)), isNull);
     });
   });
 
@@ -169,9 +198,43 @@ void main() {
       );
     });
 
-    test('nema preporuke kad nedostaju oborine ili vjetar', () {
-      expect(rule.evaluate(day(precipitationSum: null)), isNull);
-      expect(rule.evaluate(day(maxWindSpeed: null)), isNull);
+    test('oprez s oznakom kad nedostaje vjetar', () {
+      final result = rule.evaluate(day(maxWindSpeed: null))!;
+      expect(result.level, RecommendationLevel.caution);
+      expect(result.basedOnIncompleteData, isTrue);
+      expect(result.reason, 'Oborine 0.0 mm. Nedostaje podatak o vjetru.');
+    });
+
+    test('jak vjetar daje oprez i kad nedostaju oborine', () {
+      final result = rule.evaluate(
+        day(precipitationSum: null, maxWindSpeed: 45),
+      )!;
+      expect(result.level, RecommendationLevel.caution);
+      expect(result.reason, 'Vjetar do 45 km/h.');
+    });
+
+    test('nema preporuke kad nedostaju i oborine i vjetar', () {
+      expect(
+        rule.evaluate(day(precipitationSum: null, maxWindSpeed: null)),
+        isNull,
+      );
+    });
+  });
+
+  group('missingDataReason', () {
+    test('jedan podatak u jednini', () {
+      expect(missingDataReason(['vjetru']), 'Nedostaje podatak o vjetru.');
+    });
+
+    test('više podataka u množini, spojeno s "i"', () {
+      expect(
+        missingDataReason([
+          'količini oborina',
+          'vjerojatnosti oborina',
+          'vjetru',
+        ]),
+        'Nedostaju podaci o količini oborina, vjerojatnosti oborina i vjetru.',
+      );
     });
   });
 

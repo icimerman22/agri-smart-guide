@@ -34,6 +34,7 @@ class WeatherRecommendation {
     required this.level,
     required this.message,
     required this.reason,
+    this.basedOnIncompleteData = false,
   });
 
   final DateTime date;
@@ -46,6 +47,10 @@ class WeatherRecommendation {
   /// Razlog iz prognoze, npr. "Očekuje se 8.4 mm oborina."
   final String reason;
 
+  /// True kada je preporuka donesena bez dijela potrebnih podataka, pa je
+  /// korisnik treba uzeti s rezervom (prikaz je posebno označava).
+  final bool basedOnIncompleteData;
+
   @override
   bool operator ==(Object other) =>
       other is WeatherRecommendation &&
@@ -53,10 +58,18 @@ class WeatherRecommendation {
       other.activity == activity &&
       other.level == level &&
       other.message == message &&
-      other.reason == reason;
+      other.reason == reason &&
+      other.basedOnIncompleteData == basedOnIncompleteData;
 
   @override
-  int get hashCode => Object.hash(date, activity, level, message, reason);
+  int get hashCode => Object.hash(
+    date,
+    activity,
+    level,
+    message,
+    reason,
+    basedOnIncompleteData,
+  );
 
   @override
   String toString() =>
