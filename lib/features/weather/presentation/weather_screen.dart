@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../plots/domain/plot_model.dart';
+import '../../recommendations/domain/weather_recommendation_service.dart';
+import '../../recommendations/presentation/recommendations_section.dart';
 import '../data/weather_repository.dart';
 import '../domain/weather_code_mapper.dart';
 import '../domain/weather_model.dart';
@@ -11,9 +13,14 @@ class WeatherScreen extends StatefulWidget {
     this.initialPlot,
     this.availablePlots = const [],
     this.plotsStream,
+    this.recommendationService = const WeatherRecommendationService(),
   });
 
   final WeatherRepository weatherRepository;
+
+  /// Računa preporuke iz učitane prognoze (ASG-28). Zadano koristi registar
+  /// pravila, a testovi mogu predati servis s vlastitim pravilima.
+  final WeatherRecommendationService recommendationService;
   final Plot? initialPlot;
   final List<Plot> availablePlots;
   final Stream<List<Plot>>? plotsStream;
@@ -283,6 +290,10 @@ class _WeatherScreenState extends State<WeatherScreen> {
                           ),
                         );
                       }),
+                      const SizedBox(height: 20),
+                      RecommendationsSection(
+                        days: widget.recommendationService.recommend(forecast),
+                      ),
                     ],
                   ),
                 );
