@@ -56,6 +56,29 @@ class SoilRepository {
     });
   }
 
+  Stream<SoilRecord?> watchLatestRecord({
+    required String ownerId,
+    required String parcelId,
+  }) {
+    return _firestore
+        .collection('soil_records')
+        .where('ownerId', isEqualTo: ownerId)
+        .where('parcelId', isEqualTo: parcelId)
+        .snapshots()
+        .map((snapshot) {
+      if (snapshot.docs.isEmpty) return null;
+
+      return snapshot.docs
+          .map(SoilRecord.fromFirestore)
+          .reduce(
+            (latest, record) =>
+                record.measuredAt.compareTo(latest.measuredAt) > 0
+                    ? record
+                    : latest,
+          );
+    });
+  }
+
   Future<String> addRecord({
     required String ownerId,
     required String parcelId,
