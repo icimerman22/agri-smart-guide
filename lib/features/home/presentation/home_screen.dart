@@ -55,6 +55,7 @@ class HomeScreen extends StatelessWidget {
         builder: (_) => PlotListScreen(
           authService: authService,
           plotRepository: PlotRepository(),
+          soilRepository: SoilRepository(),
         ),
       ),
     );

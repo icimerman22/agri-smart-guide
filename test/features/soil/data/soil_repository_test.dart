@@ -208,6 +208,87 @@ void main() {
     });
   });
 
+  group('SoilRepository - zadnje mjerenje parcele', () {
+    test('vraca null kad parcela nema mjerenja', () async {
+      final latest = await repository
+          .watchLatestRecord(ownerId: 'user-1', parcelId: 'parcel-1')
+          .first;
+
+      expect(latest, isNull);
+    });
+
+    test('vraca mjerenje s najnovijim datumom mjerenja', () async {
+      await repository.addRecord(
+        ownerId: 'user-1',
+        parcelId: 'parcel-1',
+        ph: 6,
+        moisturePercent: 40,
+      );
+
+      currentTime = currentTime.add(const Duration(days: 2));
+
+      final latestId = await repository.addRecord(
+        ownerId: 'user-1',
+        parcelId: 'parcel-1',
+        ph: 7,
+        moisturePercent: 25,
+      );
+
+      currentTime = currentTime.subtract(const Duration(days: 1));
+
+      await repository.addRecord(
+        ownerId: 'user-1',
+        parcelId: 'parcel-1',
+        ph: 6.5,
+        moisturePercent: 30,
+      );
+
+      final latest = await repository
+          .watchLatestRecord(ownerId: 'user-1', parcelId: 'parcel-1')
+          .first;
+
+      expect(latest!.id, latestId);
+    });
+
+    test('ne uzima mjerenja druge parcele ni drugog korisnika', () async {
+      final ownId = await repository.addRecord(
+        ownerId: 'user-1',
+        parcelId: 'parcel-1',
+        ph: 6,
+        moisturePercent: 40,
+      );
+
+      currentTime = currentTime.add(const Duration(days: 1));
+
+      await firestore.collection('parcels').doc('parcel-3').set({
+        'ownerId': 'user-1',
+        'name': 'Treca parcela',
+      });
+      await repository.addRecord(
+        ownerId: 'user-1',
+        parcelId: 'parcel-3',
+        ph: 7,
+        moisturePercent: 50,
+      );
+
+      await firestore.collection('soil_records').add({
+        'ownerId': 'user-2',
+        'parcelId': 'parcel-1',
+        'ph': 5.0,
+        'moisturePercent': 10.0,
+        'measuredAt': Timestamp.fromDate(currentTime),
+        'createdAt': Timestamp.fromDate(currentTime),
+        'updatedAt': Timestamp.fromDate(currentTime),
+      });
+
+      final latest = await repository
+          .watchLatestRecord(ownerId: 'user-1', parcelId: 'parcel-1')
+          .first;
+
+      expect(latest!.id, ownId);
+    });
+  });
+
   group('SoilRepository - uredivanje', () {
     test('azurira mjerenje bez promjene datuma nastanka',
             () async {

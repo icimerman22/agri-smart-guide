@@ -242,7 +242,7 @@ class _SoilFormScreenState extends State<SoilFormScreen> {
             decoration: const InputDecoration(
               labelText: 'pH vrijednost tla *',
               hintText: 'npr. 6,5',
-              helperText: 'Dopušteni raspon: 0 – 14',
+              helperText: 'pH izmjeren u vodi, 0 – 14',
               border: OutlineInputBorder(),
               prefixIcon: Icon(Icons.science_outlined),
             ),
@@ -259,8 +259,8 @@ class _SoilFormScreenState extends State<SoilFormScreen> {
             ),
             decoration: const InputDecoration(
               labelText: 'Vlažnost tla (%) *',
-              hintText: 'npr. 45',
-              helperText: 'Dopušteni raspon: 0 – 100 %',
+              hintText: 'npr. 25',
+              helperText: 'Volumni udio vode, 0 – 100 %',
               border: OutlineInputBorder(),
               prefixIcon: Icon(Icons.water_drop_outlined),
             ),
