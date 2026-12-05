@@ -27,7 +27,9 @@ class WeatherRepository {
         'latitude': latitude.toString(),
         'longitude': longitude.toString(),
         'current': 'temperature_2m,weather_code,wind_speed_10m',
-        'daily': 'weather_code,temperature_2m_max,temperature_2m_min',
+        'daily': 'weather_code,temperature_2m_max,temperature_2m_min,'
+            'precipitation_sum,precipitation_probability_max,'
+            'wind_speed_10m_max',
         'timezone': 'auto',
       },
     );
