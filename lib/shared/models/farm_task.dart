@@ -41,6 +41,12 @@ class FarmTask {
 
   bool get isCompleted => status == completedStatus;
 
+  /// The deadline's calendar day in UTC.
+  DateTime get dueDate {
+    final date = dueAt.toDate().toUtc();
+    return DateTime.utc(date.year, date.month, date.day);
+  }
+
   factory FarmTask.fromMap(String id, Map<String, dynamic> data) => FarmTask(
     id: id,
     ownerId: readField<String>('ownerId', data, (value) => value as String)!,

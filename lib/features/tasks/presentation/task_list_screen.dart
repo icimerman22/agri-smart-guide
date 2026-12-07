@@ -115,7 +115,7 @@ class _TaskListScreenState extends State<TaskListScreen> {
       itemCount: items.length,
       itemBuilder: (context, index) {
         final task = items[index];
-        final date = formatShortDate(task.dueAt.toDate().toUtc());
+        final date = formatShortDate(task.dueDate);
         final isSaving = _savingTasks.contains(task.id);
         final status = isSaving
             ? 'Spremanje…'
@@ -181,7 +181,10 @@ class _TaskListScreenState extends State<TaskListScreen> {
             tooltip: 'Kalendar aktivnosti',
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute<void>(
-                builder: (_) => const ActivityCalendarScreen(),
+                builder: (_) => ActivityCalendarScreen(
+                  repository: widget.repository,
+                  ownerId: widget.ownerId,
+                ),
               ),
             ),
           ),
