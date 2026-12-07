@@ -4,6 +4,7 @@ import '../../../shared/formatters/date_format.dart';
 import '../../../shared/models/farm_task.dart';
 import '../../auth/domain/auth_service.dart';
 import '../domain/task_repository.dart';
+import 'activity_calendar_screen.dart';
 import 'task_form_screen.dart';
 
 class TaskListScreen extends StatefulWidget {
@@ -172,7 +173,20 @@ class _TaskListScreenState extends State<TaskListScreen> {
     }
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Zadaci')),
+      appBar: AppBar(
+        title: const Text('Zadaci'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.calendar_month_outlined),
+            tooltip: 'Kalendar aktivnosti',
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const ActivityCalendarScreen(),
+              ),
+            ),
+          ),
+        ],
+      ),
       body: StreamBuilder<List<FarmTask>>(
         stream: _tasks,
         builder: (context, snapshot) {

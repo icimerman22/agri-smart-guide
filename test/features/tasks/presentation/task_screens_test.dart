@@ -2,6 +2,7 @@ import 'package:agri_smart_guide/app/routes.dart';
 import 'package:agri_smart_guide/features/auth/domain/auth_service.dart';
 import 'package:agri_smart_guide/features/auth/presentation/login_screen.dart';
 import 'package:agri_smart_guide/features/home/presentation/home_screen.dart';
+import 'package:agri_smart_guide/shared/formatters/date_format.dart';
 import 'package:agri_smart_guide/shared/models/farm_task.dart';
 import 'package:cloud_firestore/cloud_firestore.dart' show Timestamp;
 import 'package:flutter/material.dart';
@@ -33,6 +34,63 @@ Future<void> pickDate(WidgetTester tester, String date) async {
 }
 
 void main() {
+  testWidgets('Activity calendar opens on today and navigates across years', (
+    tester,
+  ) async {
+    await pumpAuthApp(
+      tester,
+      FakeAuthService(currentUser: alice),
+      AppRoutes.home,
+    );
+
+    await tapAndSettle(tester, find.text('Zadaci'));
+    await tapAndSettle(tester, find.byTooltip('Kalendar aktivnosti'));
+
+    final today = DateTime.now();
+    final calendar = find.byType(CalendarDatePicker);
+    final localizations = MaterialLocalizations.of(tester.element(calendar));
+    expect(find.text(localizations.formatMonthYear(today)), findsOneWidget);
+    final todayCell = find.bySemanticsLabel(RegExp(r', Danas$'));
+    expect(tester.getSemantics(todayCell).flagsCollection.isSelected, isTrue);
+    final initialSelection = find.text(
+      'Odabrani datum • ${formatShortDate(today)}',
+    );
+    expect(initialSelection, findsOneWidget);
+
+    final previous = find.byTooltip('Prethodni mjesec');
+    final next = find.byTooltip('Sljedeći mjesec');
+    for (var month = today.month; month > DateTime.january; month--) {
+      await tapAndSettle(tester, previous);
+    }
+    final january = find.text('siječanj ${today.year}.');
+    expect(january, findsOneWidget);
+
+    await tapAndSettle(tester, previous);
+    expect(find.text('prosinac ${today.year - 1}.'), findsOneWidget);
+    expect(initialSelection, findsOneWidget);
+
+    await tapAndSettle(tester, next);
+    expect(january, findsOneWidget);
+    final day = today.month == DateTime.january && today.day == 15 ? 16 : 15;
+    await tapAndSettle(tester, find.text('$day'));
+    final selected = DateTime(today.year, DateTime.january, day);
+    final selectedCell = find.bySemanticsLabel(
+      '$day, ${localizations.formatFullDate(selected)}',
+    );
+    expect(
+      tester.getSemantics(selectedCell).flagsCollection.isSelected,
+      isTrue,
+    );
+    expect(
+      find.text('Odabrani datum • ${formatShortDate(selected)}'),
+      findsOneWidget,
+    );
+    expect(initialSelection, findsNothing);
+
+    await tapAndSettle(tester, find.byTooltip('Natrag'));
+    expect(find.text('Zadaci'), findsOneWidget);
+  });
+
   testWidgets(
     'Title and date are required independently, description is optional',
     (tester) async {
