@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../auth/domain/auth_service.dart';
+import '../../soil/data/soil_repository.dart';
 import '../data/plot_repository.dart';
 import '../domain/plot_model.dart';
 import 'plot_detail_screen.dart';
@@ -10,10 +11,12 @@ class PlotListScreen extends StatelessWidget {
     super.key,
     required this.authService,
     required this.plotRepository,
+    required this.soilRepository,
   });
 
   final AuthService authService;
   final PlotRepository plotRepository;
+  final SoilRepository soilRepository;
 
   @override
   Widget build(BuildContext context) {
@@ -101,6 +104,7 @@ class PlotListScreen extends StatelessWidget {
                           plot: plot,
                           authService: authService,
                           plotRepository: plotRepository,
+                          soilRepository: soilRepository,
                         ),
                       ),
                     );
@@ -123,8 +127,8 @@ class PlotListScreen extends StatelessWidget {
             ),
           );
         },
-        child: const Icon(Icons.add),
         tooltip: 'Dodaj parcelu',
+        child: const Icon(Icons.add),
       ),
     );
   }
