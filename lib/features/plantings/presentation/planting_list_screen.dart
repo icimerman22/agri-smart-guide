@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../shared/formatters/date_format.dart';
 import '../../../shared/models/planting.dart';
 import '../../auth/domain/auth_service.dart';
 import 'package:agri_smart_guide/shared/models/crop.dart';
@@ -7,7 +8,6 @@ import '../../crops/domain/crop_catalog_data_source.dart';
 
 import '../../plots/domain/plot_repository.dart';
 import '../../plots/domain/plot_model.dart';
-import '../domain/planting_formatters.dart';
 import '../domain/planting_repository.dart';
 import '../domain/planting_stage.dart';
 import 'planting_detail_screen.dart';
@@ -120,7 +120,7 @@ class _PlantingListScreenState extends State<PlantingListScreen> {
               style: const TextStyle(fontWeight: FontWeight.bold),
             ),
             subtitle: Text(
-              '$parcelName • ${formatPlantingDate(planting.plantedAt.toDate())}\n'
+              '$parcelName • ${formatShortDate(planting.plantedAt.toDate())}\n'
               '${PlantingStage.labelOf(planting.stage)} • '
               '${PlantingStatus.labelOf(planting.status)}',
             ),

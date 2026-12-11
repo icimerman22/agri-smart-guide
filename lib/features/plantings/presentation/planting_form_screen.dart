@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../shared/formatters/date_format.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../auth/domain/auth_service.dart';
 import '../../plots/domain/plot_repository.dart';
@@ -68,12 +69,6 @@ class _PlantingFormScreenState extends State<PlantingFormScreen> {
     setState(() => _cropsFuture = widget.cropDataSource.loadCrops());
   }
 
-  String _formatDate(DateTime date) {
-    final day = date.day.toString().padLeft(2, '0');
-    final month = date.month.toString().padLeft(2, '0');
-    return '$day.$month.${date.year}';
-  }
-
   Future<void> _pickDate() async {
     final today = _today;
     final picked = await showDatePicker(
@@ -87,7 +82,7 @@ class _PlantingFormScreenState extends State<PlantingFormScreen> {
 
     setState(() {
       _plantedAt = picked;
-      _dateController.text = _formatDate(picked);
+      _dateController.text = formatShortDate(picked);
     });
     _formKey.currentState?.validate();
   }

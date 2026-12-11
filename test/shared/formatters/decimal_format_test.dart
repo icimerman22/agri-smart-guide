@@ -1,4 +1,4 @@
-import 'package:agri_smart_guide/features/soil/domain/recommendations/decimal_format.dart';
+import 'package:agri_smart_guide/shared/formatters/decimal_format.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

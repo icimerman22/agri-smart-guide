@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 
+import '../../../shared/formatters/date_format.dart';
 import '../../../shared/models/planting.dart';
 import '../../auth/domain/auth_service.dart';
 import 'package:agri_smart_guide/shared/models/crop.dart';
 import '../../crops/domain/crop_catalog_data_source.dart';
 import '../../plots/domain/plot_repository.dart';
 import '../../plots/domain/plot_model.dart';
-import '../domain/planting_formatters.dart';
 import '../domain/planting_repository.dart';
 import '../domain/planting_stage.dart';
 import 'planting_keys.dart';
@@ -127,10 +127,10 @@ class _PlantingDetailScreenState extends State<PlantingDetailScreen> {
       children: [
         _row('Kultura', cropName),
         _row('Parcela', parcelName),
-        _row('Datum sadnje', formatPlantingDate(planting.plantedAt.toDate())),
+        _row('Datum sadnje', formatShortDate(planting.plantedAt.toDate())),
         _row(
           'Očekivana berba',
-          formatPlantingDate(planting.expectedHarvestAt.toDate()),
+          formatShortDate(planting.expectedHarvestAt.toDate()),
         ),
         _row('Sezona', planting.seasonYear.toString()),
         const SizedBox(height: 16),

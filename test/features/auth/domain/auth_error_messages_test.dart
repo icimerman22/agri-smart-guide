@@ -2,6 +2,36 @@ import 'package:agri_smart_guide/features/auth/domain/auth_error_messages.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  group('AuthErrorMessages.login', () {
+    test('javlja neispravne podatke za prijavu', () {
+      for (final code in [
+        'user-not-found',
+        'wrong-password',
+        'invalid-credential',
+      ]) {
+        expect(
+          AuthErrorMessages.login(code),
+          'Neispravna e-mail adresa ili lozinka.',
+          reason: code,
+        );
+      }
+    });
+
+    test('javlja neispravan format e-mail adrese', () {
+      expect(
+        AuthErrorMessages.login('invalid-email'),
+        'Format e-mail adrese nije valjan.',
+      );
+    });
+
+    test('za nepoznat kod prikazuje poruku greške', () {
+      expect(
+        AuthErrorMessages.login('network-request-failed', message: 'Offline'),
+        'Došlo je do pogreške: Offline',
+      );
+    });
+  });
+
   group('AuthErrorMessages.registration', () {
     test('javlja da račun s e-mail adresom već postoji', () {
       expect(
