@@ -7,7 +7,7 @@ import '../../plots/domain/plot_repository.dart';
 import '../../plots/domain/plot_model.dart';
 import '../domain/planting_repository.dart';
 import 'planting_keys.dart';
-import 'package:agri_smart_guide/shared/models/crop.dart';
+import '../../../shared/models/crop.dart';
 import '../../crops/domain/crop_catalog_data_source.dart';
 
 class PlantingFormScreen extends StatefulWidget {

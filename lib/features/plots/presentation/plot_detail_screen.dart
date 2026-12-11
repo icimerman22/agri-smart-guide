@@ -57,7 +57,7 @@ class _PlotDetailScreenState extends State<PlotDetailScreen> {
     if (confirmed == true) {
       await widget.plotRepository.deletePlot(plot.id);
       if (!context.mounted) return;
-      Navigator.pop(context); // Vraća s ekrana detalja na listu
+      Navigator.pop(context);
     }
   }
 

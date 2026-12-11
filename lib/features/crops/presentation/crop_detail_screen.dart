@@ -1,6 +1,7 @@
-
 import 'package:flutter/material.dart';
-import 'package:agri_smart_guide/shared/models/crop.dart';
+
+import '../../../shared/models/crop.dart';
+
 class CropDetailScreen extends StatelessWidget {
   final Crop crop;
 
