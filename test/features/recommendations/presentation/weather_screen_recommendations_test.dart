@@ -3,8 +3,7 @@ import 'dart:convert';
 import 'package:agri_smart_guide/features/recommendations/domain/weather_recommendation.dart';
 import 'package:agri_smart_guide/features/recommendations/domain/weather_recommendation_service.dart';
 import 'package:agri_smart_guide/features/recommendations/presentation/recommendation_keys.dart';
-import 'package:agri_smart_guide/features/weather/data/weather_repository.dart';
-import 'package:agri_smart_guide/features/weather/presentation/weather_screen.dart';
+import 'package:agri_smart_guide/features/weather/data/open_meteo_weather_repository.dart';import 'package:agri_smart_guide/features/weather/presentation/weather_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -43,7 +42,7 @@ Future<void> pumpWeatherScreen(
   await tester.pumpWidget(
     MaterialApp(
       home: WeatherScreen(
-        weatherRepository: WeatherRepository(client: client),
+        weatherRepository: OpenMeteoWeatherRepository(client: client),
         recommendationService: recommendationService,
       ),
     ),

@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 
 import '../../../shared/widgets/app_button.dart';
 import '../../auth/domain/auth_service.dart';
-import '../../plots/data/plot_repository.dart';
+import '../../plots/domain/plot_repository.dart';
 import '../../plots/domain/plot_model.dart';
 import '../domain/planting_repository.dart';
 import 'planting_keys.dart';
 import 'package:agri_smart_guide/shared/models/crop.dart';
-import '../../crops/data/crop_catalog_data_source.dart';
+import '../../crops/domain/crop_catalog_data_source.dart';
 
 class PlantingFormScreen extends StatefulWidget {
   const PlantingFormScreen({
@@ -54,7 +54,7 @@ class _PlantingFormScreenState extends State<PlantingFormScreen> {
     _cropsFuture = widget.cropDataSource.loadCrops();
     final user = widget.authService.currentUser;
     if (user != null) {
-      _plotsStream = widget.plotRepository.getPlots(user.uid);
+      _plotsStream = widget.plotRepository.watchPlots(user.uid);
     }
   }
 

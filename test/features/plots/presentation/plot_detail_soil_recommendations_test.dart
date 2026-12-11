@@ -1,7 +1,8 @@
-import 'package:agri_smart_guide/features/plots/data/plot_repository.dart';
+import 'package:agri_smart_guide/features/plots/data/firestore_plot_repository.dart';
 import 'package:agri_smart_guide/features/plots/domain/plot_model.dart';
 import 'package:agri_smart_guide/features/plots/presentation/plot_detail_screen.dart';
-import 'package:agri_smart_guide/features/soil/data/soil_repository.dart';
+import 'package:agri_smart_guide/features/soil/data/firestore_soil_repository.dart';
+import 'package:agri_smart_guide/features/soil/domain/soil_repository.dart';
 import 'package:agri_smart_guide/features/soil/domain/recommendations/soil_recommendation.dart';
 import 'package:agri_smart_guide/features/soil/presentation/soil_recommendation_keys.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -31,7 +32,7 @@ void main() {
   setUp(() async {
     firestore = FakeFirebaseFirestore();
     currentTime = DateTime(2026, 12, 1, 10);
-    soilRepository = SoilRepository(
+    soilRepository = FirestoreSoilRepository(
       firestore: firestore,
       clock: () => currentTime,
     );
@@ -51,7 +52,7 @@ void main() {
         home: PlotDetailScreen(
           plot: plot,
           authService: FakeAuthService(),
-          plotRepository: PlotRepository(firestore: firestore),
+          plotRepository: FirestorePlotRepository(firestore: firestore),
           soilRepository: soilRepository,
         ),
       ),

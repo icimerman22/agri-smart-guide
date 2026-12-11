@@ -1,19 +1,11 @@
-
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../domain/soil_record.dart';
+import '../domain/soil_repository.dart';
+import '../domain/soil_validators.dart';
 
-class SoilException implements Exception {
-  const SoilException(this.message);
-
-  final String message;
-
-  @override
-  String toString() => message;
-}
-
-class SoilRepository {
-  SoilRepository({
+class FirestoreSoilRepository implements SoilRepository {
+  FirestoreSoilRepository({
     FirebaseFirestore? firestore,
     DateTime Function()? clock,
   })  : _firestore = firestore ?? FirebaseFirestore.instance,
@@ -23,21 +15,20 @@ class SoilRepository {
   final DateTime Function() _clock;
 
   void _validateValues(double ph, double moisturePercent) {
-    if (!ph.isFinite || ph < 0 || ph > 14) {
+    if (!SoilValidators.isValidPh(ph)) {
       throw const SoilException(
         'pH vrijednost mora biti između 0 i 14.',
       );
     }
 
-    if (!moisturePercent.isFinite ||
-        moisturePercent < 0 ||
-        moisturePercent > 100) {
+    if (!SoilValidators.isValidMoisture(moisturePercent)) {
       throw const SoilException(
         'Vlažnost tla mora biti između 0 i 100 %.',
       );
     }
   }
 
+  @override
   Stream<List<SoilRecord>> watchRecords(String ownerId) {
     return _firestore
         .collection('soil_records')
@@ -56,6 +47,7 @@ class SoilRepository {
     });
   }
 
+  @override
   Stream<SoilRecord?> watchLatestRecord({
     required String ownerId,
     required String parcelId,
@@ -79,6 +71,7 @@ class SoilRepository {
     });
   }
 
+  @override
   Future<String> addRecord({
     required String ownerId,
     required String parcelId,
@@ -130,6 +123,7 @@ class SoilRepository {
     return recordRef.id;
   }
 
+  @override
   Future<void> updateRecord({
     required String ownerId,
     required String recordId,

@@ -1,7 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import '../../auth/domain/auth_service.dart';
-import '../data/plot_repository.dart';
+import '../domain/plot_repository.dart';
 import '../domain/plot_model.dart';
 
 class PlotFormScreen extends StatefulWidget {

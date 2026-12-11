@@ -1,36 +1,26 @@
 import 'package:flutter/material.dart';
+import '../../../app/app_dependencies.dart';
 import '../../../app/routes.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../auth/domain/auth_service.dart';
 import '../../auth/presentation/auth_keys.dart';
 import '../../profile/presentation/profile_keys.dart';
 import '../../crops/presentation/crop_catalog_screen.dart';
-import '../../crops/data/firestore_crop_data_source.dart';
-import '../../notes/domain/note_repository.dart';
 import '../../notes/presentation/note_keys.dart';
 import '../../notes/presentation/note_list_screen.dart';
-import '../../plantings/data/firestore_planting_repository.dart';
 import '../../plantings/presentation/planting_keys.dart';
 import '../../plantings/presentation/planting_list_screen.dart';
-import '../../plots/data/plot_repository.dart';
 import '../../plots/presentation/plot_list_screen.dart';
-import '../../tasks/domain/task_repository.dart';
 import '../../tasks/presentation/task_list_screen.dart';
-import '../../weather/data/weather_repository.dart';
 import '../../weather/presentation/weather_screen.dart';
 import '../../soil/presentation/soil_records_screen.dart';
-import '../../soil/data/soil_repository.dart';
-class HomeScreen extends StatelessWidget {
-  const HomeScreen({
-    super.key,
-    required this.authService,
-    required this.taskRepository,
-    required this.noteRepository,
-  });
 
-  final AuthService authService;
-  final TaskRepository taskRepository;
-  final NoteRepository noteRepository;
+class HomeScreen extends StatelessWidget {
+  const HomeScreen({super.key, required this.dependencies});
+
+  final AppDependencies dependencies;
+
+  AuthService get authService => dependencies.authService;
 
   Future<void> _handleLogout(BuildContext context) async {
     try {
@@ -46,7 +36,12 @@ class HomeScreen extends StatelessWidget {
   void _openCropCatalog(BuildContext context) {
     Navigator.of(
       context,
-    ).push(MaterialPageRoute<void>(builder: (_) => const CropCatalogScreen()));
+    ).push(
+      MaterialPageRoute<void>(
+        builder: (_) =>
+            CropCatalogScreen(dataSource: dependencies.cropDataSource),
+      ),
+    );
   }
 
   void _openPlotList(BuildContext context) {
@@ -54,8 +49,8 @@ class HomeScreen extends StatelessWidget {
       MaterialPageRoute<void>(
         builder: (_) => PlotListScreen(
           authService: authService,
-          plotRepository: PlotRepository(),
-          soilRepository: SoilRepository(),
+          plotRepository: dependencies.plotRepository,
+          soilRepository: dependencies.soilRepository,
         ),
       ),
     );
@@ -66,9 +61,9 @@ class HomeScreen extends StatelessWidget {
       MaterialPageRoute<void>(
         builder: (_) => PlantingListScreen(
           authService: authService,
-          plotRepository: PlotRepository(),
-          plantingRepository: FirestorePlantingRepository(),
-          cropDataSource: FirestoreCropDataSource(),
+          plotRepository: dependencies.plotRepository,
+          plantingRepository: dependencies.plantingRepository,
+          cropDataSource: dependencies.cropDataSource,
         ),
       ),
     );
@@ -80,7 +75,7 @@ class HomeScreen extends StatelessWidget {
         builder: (_) => TaskListScreen(
           authService: authService,
           ownerId: ownerId,
-          repository: taskRepository,
+          repository: dependencies.taskRepository,
         ),
       ),
     );
@@ -92,9 +87,9 @@ class HomeScreen extends StatelessWidget {
         builder: (_) => NoteListScreen(
           authService: authService,
           ownerId: ownerId,
-          noteRepository: noteRepository,
-          plotRepository: PlotRepository(),
-          cropDataSource: FirestoreCropDataSource(),
+          noteRepository: dependencies.noteRepository,
+          plotRepository: dependencies.plotRepository,
+          cropDataSource: dependencies.cropDataSource,
         ),
       ),
     );
@@ -102,13 +97,14 @@ class HomeScreen extends StatelessWidget {
 
   void _openWeather(BuildContext context) {
     final userId = authService.currentUser?.uid;
-    final plotRepository = PlotRepository();
 
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => WeatherScreen(
-          weatherRepository: WeatherRepository(),
-          plotsStream: userId != null ? plotRepository.getPlots(userId) : null,
+          weatherRepository: dependencies.weatherRepository,
+          plotsStream: userId != null
+              ? dependencies.plotRepository.watchPlots(userId)
+              : null,
         ),
       ),
     );
@@ -119,8 +115,8 @@ class HomeScreen extends StatelessWidget {
       MaterialPageRoute<void>(
         builder: (_) => SoilRecordsScreen(
           authService: authService,
-          plotRepository: PlotRepository(),
-            soilRepository: SoilRepository()
+          plotRepository: dependencies.plotRepository,
+          soilRepository: dependencies.soilRepository,
         ),
       ),
     );

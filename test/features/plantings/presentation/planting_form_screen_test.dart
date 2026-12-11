@@ -4,7 +4,7 @@ import 'package:agri_smart_guide/features/plantings/data/firestore_planting_repo
 import 'package:agri_smart_guide/features/plantings/domain/planting_repository.dart';
 import 'package:agri_smart_guide/features/plantings/presentation/planting_form_screen.dart';
 import 'package:agri_smart_guide/features/plantings/presentation/planting_keys.dart';
-import 'package:agri_smart_guide/features/plots/data/plot_repository.dart';
+import 'package:agri_smart_guide/features/plots/data/firestore_plot_repository.dart';
 import 'package:agri_smart_guide/shared/models/planting.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
@@ -79,7 +79,7 @@ void main() {
                   MaterialPageRoute<void>(
                     builder: (_) => PlantingFormScreen(
                       authService: auth,
-                      plotRepository: PlotRepository(firestore: firestore),
+                      plotRepository: FirestorePlotRepository(firestore: firestore),
                       plantingRepository:
                           plantingRepository ??
                           FirestorePlantingRepository(firestore: firestore),

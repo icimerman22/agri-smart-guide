@@ -1,8 +1,7 @@
-
-import 'package:agri_smart_guide/shared/models/crop.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
-import 'crop_catalog_data_source.dart';
+import '../../../shared/models/crop.dart';
+import '../domain/crop_catalog_data_source.dart';
 
 class FirestoreCropDataSource implements CropCatalogDataSource {
   final FirebaseFirestore _firestore;

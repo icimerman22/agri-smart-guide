@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../auth/domain/auth_service.dart';
-import '../../soil/data/soil_repository.dart';
-import '../data/plot_repository.dart';
+import '../../soil/domain/soil_repository.dart';
+import '../domain/plot_repository.dart';
 import '../domain/plot_model.dart';
 import 'plot_detail_screen.dart';
 import 'plot_form_screen.dart';
@@ -33,7 +33,7 @@ class PlotListScreen extends StatelessWidget {
         title: const Text('Moje parcele'),
       ),
       body: StreamBuilder<List<Plot>>(
-        stream: plotRepository.getPlots(currentUser.uid),
+        stream: plotRepository.watchPlots(currentUser.uid),
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());

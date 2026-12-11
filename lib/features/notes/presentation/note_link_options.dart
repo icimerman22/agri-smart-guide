@@ -3,8 +3,8 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../../../shared/models/crop.dart';
-import '../../crops/data/crop_catalog_data_source.dart';
-import '../../plots/data/plot_repository.dart';
+import '../../crops/domain/crop_catalog_data_source.dart';
+import '../../plots/domain/plot_repository.dart';
 import '../../plots/domain/plot_model.dart';
 
 class NoteLinkOptions extends ChangeNotifier {
@@ -14,7 +14,7 @@ class NoteLinkOptions extends ChangeNotifier {
     required CropCatalogDataSource cropDataSource,
   }) {
     _plotSubscription = plotRepository
-        .getPlots(ownerId)
+        .watchPlots(ownerId)
         .listen(
           (plots) => _update(() {
             _plots = List.unmodifiable(plots);
