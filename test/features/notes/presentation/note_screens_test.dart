@@ -1,7 +1,7 @@
 import 'package:agri_smart_guide/features/notes/data/firestore_note_repository.dart';
 import 'package:agri_smart_guide/features/notes/domain/note_repository.dart';
 import 'package:agri_smart_guide/features/notes/presentation/note_keys.dart';
-import 'package:agri_smart_guide/features/plots/data/plot_repository.dart';
+import 'package:agri_smart_guide/features/plots/data/firestore_plot_repository.dart';
 import 'package:agri_smart_guide/features/plots/domain/plot_model.dart';
 import 'package:agri_smart_guide/shared/models/note.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -37,12 +37,12 @@ class _FlakyListNoteRepository extends FirestoreNoteRepository {
   }
 }
 
-class _FailingPlotRepository extends PlotRepository {
+class _FailingPlotRepository extends FirestorePlotRepository {
   _FailingPlotRepository(FirebaseFirestore firestore)
     : super(firestore: firestore);
 
   @override
-  Stream<List<Plot>> getPlots(String ownerId) =>
+  Stream<List<Plot>> watchPlots(String ownerId) =>
       Stream.error(StateError('unavailable'));
 }
 

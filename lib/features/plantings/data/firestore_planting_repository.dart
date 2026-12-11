@@ -63,14 +63,14 @@ class FirestorePlantingRepository implements PlantingRepository {
         final ref = plantingsCollection.doc(previousId);
         final previousSnapshot = await transaction.get(ref);
         if (previousSnapshot.exists &&
-            previousSnapshot.data()?['status'] != 'completed') {
+            previousSnapshot.data()?['status'] != PlantingStatus.completed) {
           previousRef = ref;
         }
       }
 
       if (previousRef != null) {
         transaction.update(previousRef, {
-          'status': 'completed',
+          'status': PlantingStatus.completed,
           'updatedAt': now,
         });
       }
@@ -82,8 +82,8 @@ class FirestorePlantingRepository implements PlantingRepository {
         cropId: cropId,
         plantedAt: Timestamp.fromDate(plantedDay),
         expectedHarvestAt: Timestamp.fromDate(harvestDay),
-        stage: 'planted',
-        status: 'active',
+        stage: PlantingStage.planted.key,
+        status: PlantingStatus.active,
         seasonYear: plantedDay.year,
         createdAt: now,
         updatedAt: now,

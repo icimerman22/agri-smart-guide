@@ -1,17 +1,15 @@
-
 import 'package:flutter/material.dart';
-import 'package:agri_smart_guide/shared/models/crop.dart';
 
-import '../data/crop_catalog_data_source.dart';
-import '../data/firestore_crop_data_source.dart';
+import '../../../shared/models/crop.dart';
+import '../domain/crop_catalog_data_source.dart';
 import 'crop_detail_screen.dart';
 
 class CropCatalogScreen extends StatefulWidget {
-  final CropCatalogDataSource? dataSource;
+  final CropCatalogDataSource dataSource;
 
   const CropCatalogScreen({
     super.key,
-    this.dataSource,
+    required this.dataSource,
   });
 
   @override
@@ -31,8 +29,7 @@ class _CropCatalogScreenState extends State<CropCatalogScreen> {
   }
 
   void _loadCrops() {
-    _cropsFuture =
-        (widget.dataSource ?? FirestoreCropDataSource()).loadCrops();
+    _cropsFuture = widget.dataSource.loadCrops();
   }
 
   void _retry() {

@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 
+import '../../../shared/formatters/date_format.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../auth/domain/auth_service.dart';
-import '../../plots/data/plot_repository.dart';
+import '../../plots/domain/plot_repository.dart';
 import '../../plots/domain/plot_model.dart';
 import '../domain/planting_repository.dart';
 import 'planting_keys.dart';
-import 'package:agri_smart_guide/shared/models/crop.dart';
-import '../../crops/data/crop_catalog_data_source.dart';
+import '../../../shared/models/crop.dart';
+import '../../crops/domain/crop_catalog_data_source.dart';
 
 class PlantingFormScreen extends StatefulWidget {
   const PlantingFormScreen({
@@ -54,7 +55,7 @@ class _PlantingFormScreenState extends State<PlantingFormScreen> {
     _cropsFuture = widget.cropDataSource.loadCrops();
     final user = widget.authService.currentUser;
     if (user != null) {
-      _plotsStream = widget.plotRepository.getPlots(user.uid);
+      _plotsStream = widget.plotRepository.watchPlots(user.uid);
     }
   }
 
@@ -66,12 +67,6 @@ class _PlantingFormScreenState extends State<PlantingFormScreen> {
 
   void _reloadCrops() {
     setState(() => _cropsFuture = widget.cropDataSource.loadCrops());
-  }
-
-  String _formatDate(DateTime date) {
-    final day = date.day.toString().padLeft(2, '0');
-    final month = date.month.toString().padLeft(2, '0');
-    return '$day.$month.${date.year}';
   }
 
   Future<void> _pickDate() async {
@@ -87,7 +82,7 @@ class _PlantingFormScreenState extends State<PlantingFormScreen> {
 
     setState(() {
       _plantedAt = picked;
-      _dateController.text = _formatDate(picked);
+      _dateController.text = formatShortDate(picked);
     });
     _formKey.currentState?.validate();
   }

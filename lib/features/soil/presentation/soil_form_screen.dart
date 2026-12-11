@@ -1,11 +1,11 @@
-
 import 'package:flutter/material.dart';
 
 import '../../auth/domain/auth_service.dart';
-import '../../plots/data/plot_repository.dart';
 import '../../plots/domain/plot_model.dart';
-import '../data/soil_repository.dart';
+import '../../plots/domain/plot_repository.dart';
 import '../domain/soil_record.dart';
+import '../domain/soil_repository.dart';
+import '../domain/soil_validators.dart';
 
 class SoilFormScreen extends StatefulWidget {
   const SoilFormScreen({
@@ -52,7 +52,7 @@ class _SoilFormScreenState extends State<SoilFormScreen> {
     final user = widget.authService.currentUser;
 
     if (user != null) {
-      _plotsStream = widget.plotRepository.getPlots(user.uid);
+      _plotsStream = widget.plotRepository.watchPlots(user.uid);
     }
   }
 
@@ -61,50 +61,6 @@ class _SoilFormScreenState extends State<SoilFormScreen> {
     _phController.dispose();
     _moistureController.dispose();
     super.dispose();
-  }
-
-  double? _parseNumber(String? value) {
-    if (value == null) return null;
-
-    final normalized = value.trim().replaceAll(',', '.');
-
-    return double.tryParse(normalized);
-  }
-
-  String? _validatePh(String? value) {
-    if (value == null || value.trim().isEmpty) {
-      return 'Unesite pH vrijednost tla.';
-    }
-
-    final ph = _parseNumber(value);
-
-    if (ph == null || !ph.isFinite) {
-      return 'Unesite valjanu pH vrijednost.';
-    }
-
-    if (ph < 0 || ph > 14) {
-      return 'pH vrijednost mora biti između 0 i 14.';
-    }
-
-    return null;
-  }
-
-  String? _validateMoisture(String? value) {
-    if (value == null || value.trim().isEmpty) {
-      return 'Unesite vlažnost tla.';
-    }
-
-    final moisture = _parseNumber(value);
-
-    if (moisture == null || !moisture.isFinite) {
-      return 'Unesite valjanu vrijednost vlažnosti.';
-    }
-
-    if (moisture < 0 || moisture > 100) {
-      return 'Vlažnost mora biti između 0 i 100 %.';
-    }
-
-    return null;
   }
 
   Future<void> _save() async {
@@ -119,9 +75,8 @@ class _SoilFormScreenState extends State<SoilFormScreen> {
       return;
     }
 
-    final ph = _parseNumber(_phController.text)!;
-    final moisture =
-    _parseNumber(_moistureController.text)!;
+    final ph = SoilValidators.parseNumber(_phController.text)!;
+    final moisture = SoilValidators.parseNumber(_moistureController.text)!;
 
     setState(() {
       _isSaving = true;
@@ -246,7 +201,7 @@ class _SoilFormScreenState extends State<SoilFormScreen> {
               border: OutlineInputBorder(),
               prefixIcon: Icon(Icons.science_outlined),
             ),
-            validator: _validatePh,
+            validator: SoilValidators.ph,
           ),
 
           const SizedBox(height: 20),
@@ -264,7 +219,7 @@ class _SoilFormScreenState extends State<SoilFormScreen> {
               border: OutlineInputBorder(),
               prefixIcon: Icon(Icons.water_drop_outlined),
             ),
-            validator: _validateMoisture,
+            validator: SoilValidators.moisture,
           ),
 
           const SizedBox(height: 32),

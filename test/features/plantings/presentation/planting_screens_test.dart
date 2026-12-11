@@ -5,7 +5,7 @@ import 'package:agri_smart_guide/features/plantings/presentation/planting_detail
 import 'package:agri_smart_guide/features/plantings/presentation/planting_form_screen.dart';
 import 'package:agri_smart_guide/features/plantings/presentation/planting_keys.dart';
 import 'package:agri_smart_guide/features/plantings/presentation/planting_list_screen.dart';
-import 'package:agri_smart_guide/features/plots/data/plot_repository.dart';
+import 'package:agri_smart_guide/features/plots/data/firestore_plot_repository.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -27,7 +27,7 @@ void main() {
       MaterialApp(
         home: PlantingListScreen(
           authService: auth,
-          plotRepository: PlotRepository(firestore: firestore),
+          plotRepository: FirestorePlotRepository(firestore: firestore),
           plantingRepository: FirestorePlantingRepository(firestore: firestore),
           cropDataSource:FakeCropCatalogDataSource(),
         ),
@@ -42,7 +42,7 @@ void main() {
         home: PlantingDetailScreen(
           plantingId: plantingId,
           authService: auth,
-          plotRepository: PlotRepository(firestore: firestore),
+          plotRepository: FirestorePlotRepository(firestore: firestore),
           plantingRepository: FirestorePlantingRepository(firestore: firestore),
           cropDataSource: FakeCropCatalogDataSource(),
         ),

@@ -1,14 +1,11 @@
 import 'package:agri_smart_guide/app/app.dart';
-import 'package:agri_smart_guide/features/notes/data/firestore_note_repository.dart';
 import 'package:agri_smart_guide/features/notes/domain/note_repository.dart';
 import 'package:agri_smart_guide/features/tasks/domain/task_repository.dart';
-import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'app_test_dependencies.dart';
 import 'fake_auth_service.dart';
-import 'fake_profile_repository.dart';
-import 'fake_task_repository.dart';
 
 Future<void> pumpAuthApp(
   WidgetTester tester,
@@ -20,12 +17,11 @@ Future<void> pumpAuthApp(
   await tester.pumpWidget(
     AgriSmartGuideApp(
       initialRoute: initialRoute,
-      authService: auth,
-      profileRepository: FakeProfileRepository(),
-      taskRepository: taskRepository ?? FakeTaskRepository(),
-      noteRepository:
-          noteRepository ??
-          FirestoreNoteRepository(firestore: FakeFirebaseFirestore()),
+      dependencies: testAppDependencies(
+        authService: auth,
+        taskRepository: taskRepository,
+        noteRepository: noteRepository,
+      ),
     ),
   );
   await tester.pumpAndSettle();

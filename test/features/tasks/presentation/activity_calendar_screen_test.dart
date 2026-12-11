@@ -95,6 +95,17 @@ Finder _marker(WidgetTester tester, DateTime date) => find.descendant(
   ),
 );
 
+bool? _isSelectedDay(WidgetTester tester, Finder day) {
+  final semantics = find.descendant(
+    of: day,
+    matching: find.byWidgetPredicate(
+      (widget) => widget is Semantics && widget.properties.selected != null,
+    ),
+    matchRoot: true,
+  );
+  return tester.widget<Semantics>(semantics).properties.selected;
+}
+
 Finder _selectedDate(DateTime date) =>
     find.text('Odabrani datum • ${formatShortDate(date)}');
 
@@ -134,7 +145,7 @@ void main() {
       final localizations = _calendarLocalizations(tester);
       expect(find.text(localizations.formatMonthYear(today)), findsOneWidget);
       final todayCell = find.bySemanticsLabel(RegExp(r', Danas$'));
-      expect(tester.getSemantics(todayCell).flagsCollection.isSelected, isTrue);
+      expect(_isSelectedDay(tester, todayCell), isTrue);
       expect(_selectedDate(today), findsOneWidget);
 
       for (var month = today.month; month > DateTime.january; month--) {
@@ -156,10 +167,7 @@ void main() {
       await _tapAndSettle(tester, _day(tester, selected));
       expect(_selectedDate(selected), findsOneWidget);
       expect(_selectedDate(today), findsNothing);
-      expect(
-        tester.getSemantics(_day(tester, selected)).flagsCollection.isSelected,
-        isTrue,
-      );
+      expect(_isSelectedDay(tester, _day(tester, selected)), isTrue);
 
       await _tapAndSettle(tester, december);
       final shifted = DateTime(selected.year - 1, selected.month, selected.day);
@@ -279,13 +287,7 @@ void main() {
       repository.emit([moved]);
       await tester.pumpAndSettle();
       expect(_selectedDate(originalDate), findsOneWidget);
-      expect(
-        tester
-            .getSemantics(_day(tester, originalDate))
-            .flagsCollection
-            .isSelected,
-        isTrue,
-      );
+      expect(_isSelectedDay(tester, _day(tester, originalDate)), isTrue);
       expect(_marker(tester, originalDate), findsNothing);
       expect(_marker(tester, newDate), findsOneWidget);
       expect(find.text(task.title), findsNothing);

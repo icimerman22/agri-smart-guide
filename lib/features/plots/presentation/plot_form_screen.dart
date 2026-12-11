@@ -1,7 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import '../../auth/domain/auth_service.dart';
-import '../data/plot_repository.dart';
+import '../domain/plot_repository.dart';
 import '../domain/plot_model.dart';
 
 class PlotFormScreen extends StatefulWidget {
@@ -14,7 +14,7 @@ class PlotFormScreen extends StatefulWidget {
 
   final AuthService authService;
   final PlotRepository plotRepository;
-  final Plot? plotToEdit; // Ako je null, dodajemo novu; ako postoji, uređujemo je
+  final Plot? plotToEdit;
 
   @override
   State<PlotFormScreen> createState() => _PlotFormScreenState();
@@ -73,7 +73,6 @@ class _PlotFormScreenState extends State<PlotFormScreen> {
       final coordinates = GeoPoint(lat, lng);
 
       if (widget.plotToEdit == null) {
-        // Kreiranje nove parcele
         final newPlot = Plot(
           id: '',
           ownerId: user.uid,
@@ -87,7 +86,6 @@ class _PlotFormScreenState extends State<PlotFormScreen> {
         );
         await widget.plotRepository.addPlot(newPlot);
       } else {
-        // Ažuriranje postojeće parcele
         final updatedPlot = Plot(
           id: widget.plotToEdit!.id,
           ownerId: widget.plotToEdit!.ownerId,

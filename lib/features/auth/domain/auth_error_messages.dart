@@ -2,6 +2,19 @@
 class AuthErrorMessages {
   AuthErrorMessages._();
 
+  static String login(String code, {String? message}) {
+    switch (code) {
+      case 'user-not-found':
+      case 'wrong-password':
+      case 'invalid-credential':
+        return 'Neispravna e-mail adresa ili lozinka.';
+      case 'invalid-email':
+        return 'Format e-mail adrese nije valjan.';
+      default:
+        return 'Došlo je do pogreške: $message';
+    }
+  }
+
   /// Poruka za neuspjelu registraciju prema `FirebaseAuthException.code`.
   static String registration(String code) {
     switch (code) {

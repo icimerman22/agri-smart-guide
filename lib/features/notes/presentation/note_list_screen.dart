@@ -1,10 +1,10 @@
-import 'package:agri_smart_guide/features/crops/data/crop_catalog_data_source.dart';
+import '../../crops/domain/crop_catalog_data_source.dart';
 import 'package:flutter/material.dart';
 
 import '../../../shared/formatters/date_format.dart';
 import '../../../shared/models/note.dart';
 import '../../auth/domain/auth_service.dart';
-import '../../plots/data/plot_repository.dart';
+import '../../plots/domain/plot_repository.dart';
 import '../domain/note_repository.dart';
 import 'note_detail_screen.dart';
 import 'note_form_screen.dart';

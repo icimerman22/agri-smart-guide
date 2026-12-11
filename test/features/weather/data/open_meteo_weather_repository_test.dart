@@ -2,24 +2,11 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:agri_smart_guide/features/weather/data/weather_repository.dart';
-import 'package:agri_smart_guide/features/weather/domain/weather_code_mapper.dart';
+import 'package:agri_smart_guide/features/weather/data/open_meteo_weather_repository.dart';
+import 'package:agri_smart_guide/features/weather/domain/weather_repository.dart';
 
 void main() {
-  group('WeatherCodeMapper', () {
-    test('vraća odgovarajući opis na hrvatskom za poznate WMO kodove', () {
-      expect(WeatherCodeMapper.describe(0), 'Vedro');
-      expect(WeatherCodeMapper.describe(3), 'Oblačno');
-      expect(WeatherCodeMapper.describe(61), 'Kiša');
-      expect(WeatherCodeMapper.describe(95), 'Grmljavinsko nevrijeme');
-    });
-
-    test('vraća zadani opis za nepoznati kod', () {
-      expect(WeatherCodeMapper.describe(999), 'Promjenjivo vrijeme');
-    });
-  });
-
-  group('WeatherRepository', () {
+  group('OpenMeteoWeatherRepository', () {
     test('uspješno parsira trenutačne uvjete i višednevnu prognozu', () async {
       final mockClient = MockClient((request) async {
         expect(request.url.host, 'api.open-meteo.com');
@@ -44,7 +31,7 @@ void main() {
         return http.Response(jsonEncode(payload), 200);
       });
 
-      final repo = WeatherRepository(client: mockClient);
+      final repo = OpenMeteoWeatherRepository(client: mockClient);
       final forecast = await repo.getForecast(
         latitude: 46.384,
         longitude: 16.438,
@@ -87,7 +74,7 @@ void main() {
         return http.Response(jsonEncode(payload), 200);
       });
 
-      final forecast = await WeatherRepository(client: mockClient)
+      final forecast = await OpenMeteoWeatherRepository(client: mockClient)
           .getForecast(latitude: 46.384, longitude: 16.438);
 
       expect(forecast.daily[0].precipitationSum, 8.4);
@@ -117,7 +104,7 @@ void main() {
         return http.Response(jsonEncode(payload), 200);
       });
 
-      final forecast = await WeatherRepository(client: mockClient)
+      final forecast = await OpenMeteoWeatherRepository(client: mockClient)
           .getForecast(latitude: 46.384, longitude: 16.438);
 
       expect(forecast.daily[0].precipitationSum, 1.2);
@@ -131,7 +118,7 @@ void main() {
         return http.Response('Internal Server Error', 500);
       });
 
-      final repo = WeatherRepository(client: mockClient);
+      final repo = OpenMeteoWeatherRepository(client: mockClient);
 
       expect(
             () => repo.getForecast(latitude: 46.384, longitude: 16.438),

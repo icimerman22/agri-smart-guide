@@ -1,9 +1,10 @@
-
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:agri_smart_guide/features/soil/data/soil_repository.dart';
+import 'package:agri_smart_guide/features/soil/data/firestore_soil_repository.dart';
+import 'package:agri_smart_guide/features/soil/domain/soil_repository.dart';
+
 void main() {
   late FakeFirebaseFirestore firestore;
   late SoilRepository repository;
@@ -14,7 +15,7 @@ void main() {
 
     currentTime = DateTime.utc(2026, 12, 1, 10);
 
-    repository = SoilRepository(
+    repository = FirestoreSoilRepository(
       firestore: firestore,
       clock: () => currentTime,
     );

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../app/routes.dart';
+import '../domain/auth_error_messages.dart';
 import '../domain/auth_service.dart';
 import '../domain/auth_validators.dart';
 import 'auth_keys.dart';
@@ -44,15 +45,7 @@ class _LoginScreenState extends State<LoginScreen> {
       } on AuthException catch (e) {
         if (!mounted) return;
         setState(() {
-          if (e.code == 'user-not-found' ||
-              e.code == 'wrong-password' ||
-              e.code == 'invalid-credential') {
-            _errorMessage = 'Neispravna e-mail adresa ili lozinka.';
-          } else if (e.code == 'invalid-email') {
-            _errorMessage = 'Format e-mail adrese nije valjan.';
-          } else {
-            _errorMessage = 'Došlo je do pogreške: ${e.message}';
-          }
+          _errorMessage = AuthErrorMessages.login(e.code, message: e.message);
         });
       } catch (e) {
         if (!mounted) return;

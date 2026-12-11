@@ -3,27 +3,21 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../features/auth/domain/auth_service.dart';
-import '../features/notes/domain/note_repository.dart';
-import '../features/profile/domain/profile_repository.dart';
-import '../features/tasks/domain/task_repository.dart';
+import 'app_dependencies.dart';
 import 'routes.dart';
 import 'theme/app_theme.dart';
 
 class AgriSmartGuideApp extends StatefulWidget {
   final String initialRoute;
-  final AuthService authService;
-  final ProfileRepository profileRepository;
-  final TaskRepository taskRepository;
-  final NoteRepository noteRepository;
+  final AppDependencies dependencies;
 
   const AgriSmartGuideApp({
     super.key,
     required this.initialRoute,
-    required this.authService,
-    required this.profileRepository,
-    required this.taskRepository,
-    required this.noteRepository,
+    required this.dependencies,
   });
+
+  AuthService get authService => dependencies.authService;
 
   @override
   State<AgriSmartGuideApp> createState() => _AgriSmartGuideAppState();
@@ -83,12 +77,7 @@ class _AgriSmartGuideAppState extends State<AgriSmartGuideApp> {
       theme: AppTheme.light,
       themeMode: ThemeMode.light,
       initialRoute: _initialRoute,
-      routes: AppRoutes.routes(
-        widget.authService,
-        widget.profileRepository,
-        widget.taskRepository,
-        widget.noteRepository,
-      ),
+      routes: AppRoutes.routes(widget.dependencies),
     );
   }
 }

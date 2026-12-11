@@ -3,21 +3,16 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:http/http.dart' as http;
 import '../domain/weather_model.dart';
+import '../domain/weather_repository.dart';
 
-class WeatherException implements Exception {
-  final String message;
-  const WeatherException(this.message);
-
-  @override
-  String toString() => message;
-}
-
-class WeatherRepository {
-  WeatherRepository({http.Client? client}) : _client = client ?? http.Client();
+class OpenMeteoWeatherRepository implements WeatherRepository {
+  OpenMeteoWeatherRepository({http.Client? client})
+    : _client = client ?? http.Client();
 
   final http.Client _client;
   static const String _baseUrl = 'https://api.open-meteo.com/v1/forecast';
 
+  @override
   Future<WeatherForecast> getForecast({
     required double latitude,
     required double longitude,

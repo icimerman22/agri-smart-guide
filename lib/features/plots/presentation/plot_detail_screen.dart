@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import '../../auth/domain/auth_service.dart';
-import '../../soil/data/soil_repository.dart';
+import '../../soil/domain/soil_repository.dart';
 import '../../soil/domain/soil_record.dart';
 import '../../soil/presentation/soil_recommendations_section.dart';
-import '../data/plot_repository.dart';
+import '../domain/plot_repository.dart';
 import '../domain/plot_model.dart';
 import 'plot_form_screen.dart';
 
@@ -57,7 +57,7 @@ class _PlotDetailScreenState extends State<PlotDetailScreen> {
     if (confirmed == true) {
       await widget.plotRepository.deletePlot(plot.id);
       if (!context.mounted) return;
-      Navigator.pop(context); // Vraća s ekrana detalja na listu
+      Navigator.pop(context);
     }
   }
 

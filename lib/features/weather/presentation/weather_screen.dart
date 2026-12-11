@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
+import '../../../shared/formatters/date_format.dart';
 import '../../plots/domain/plot_model.dart';
 import '../../recommendations/domain/weather_recommendation_service.dart';
 import '../../recommendations/presentation/recommendations_section.dart';
-import '../data/weather_repository.dart';
 import '../domain/weather_code_mapper.dart';
 import '../domain/weather_model.dart';
+import '../domain/weather_repository.dart';
 
 class WeatherScreen extends StatefulWidget {
   const WeatherScreen({
@@ -61,12 +62,6 @@ class _WeatherScreenState extends State<WeatherScreen> {
         longitude: _longitude,
       );
     });
-  }
-
-  String _formatDate(DateTime date) {
-    final day = date.day.toString().padLeft(2, '0');
-    final month = date.month.toString().padLeft(2, '0');
-    return '$day.$month.${date.year}';
   }
 
   Widget _buildPlotSelector(List<Plot> plots) {
@@ -275,7 +270,7 @@ class _WeatherScreenState extends State<WeatherScreen> {
                           child: ListTile(
                             leading: Icon(icon, color: Colors.green.shade700),
                             title: Text(
-                              _formatDate(dayItem.date),
+                              formatShortDate(dayItem.date),
                               style:
                               const TextStyle(fontWeight: FontWeight.bold),
                             ),

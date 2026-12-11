@@ -1,10 +1,9 @@
-
 import 'package:flutter/material.dart';
 
 import '../../auth/domain/auth_service.dart';
-import '../../plots/data/plot_repository.dart';
+import '../../plots/domain/plot_repository.dart';
 import '../../plots/domain/plot_model.dart';
-import '../data/soil_repository.dart';
+import '../domain/soil_repository.dart';
 import '../domain/soil_record.dart';
 import 'soil_form_screen.dart';
 
@@ -40,7 +39,7 @@ class _SoilRecordsScreenState extends State<SoilRecordsScreen> {
           widget.soilRepository.watchRecords(user.uid);
 
       _plotsStream =
-          widget.plotRepository.getPlots(user.uid);
+          widget.plotRepository.watchPlots(user.uid);
     }
   }
 
