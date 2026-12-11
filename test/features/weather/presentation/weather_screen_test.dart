@@ -3,7 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:agri_smart_guide/features/weather/data/open_meteo_weather_repository.dart';import 'package:agri_smart_guide/features/weather/presentation/weather_screen.dart';
+import 'package:agri_smart_guide/features/weather/data/open_meteo_weather_repository.dart';
+import 'package:agri_smart_guide/features/weather/presentation/weather_screen.dart';
 
 void main() {
   testWidgets('prikazuje trenutačno vrijeme i višednevnu prognozu',

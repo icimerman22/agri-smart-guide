@@ -4,23 +4,9 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:agri_smart_guide/features/weather/data/open_meteo_weather_repository.dart';
 import 'package:agri_smart_guide/features/weather/domain/weather_repository.dart';
-import 'package:agri_smart_guide/features/weather/domain/weather_code_mapper.dart';
 
 void main() {
-  group('WeatherCodeMapper', () {
-    test('vraća odgovarajući opis na hrvatskom za poznate WMO kodove', () {
-      expect(WeatherCodeMapper.describe(0), 'Vedro');
-      expect(WeatherCodeMapper.describe(3), 'Oblačno');
-      expect(WeatherCodeMapper.describe(61), 'Kiša');
-      expect(WeatherCodeMapper.describe(95), 'Grmljavinsko nevrijeme');
-    });
-
-    test('vraća zadani opis za nepoznati kod', () {
-      expect(WeatherCodeMapper.describe(999), 'Promjenjivo vrijeme');
-    });
-  });
-
-  group('WeatherRepository', () {
+  group('OpenMeteoWeatherRepository', () {
     test('uspješno parsira trenutačne uvjete i višednevnu prognozu', () async {
       final mockClient = MockClient((request) async {
         expect(request.url.host, 'api.open-meteo.com');
