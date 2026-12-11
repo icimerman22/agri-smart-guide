@@ -39,10 +39,6 @@ class Crop {
   final String? imageUrl;
   final int? sortOrder;
 
-  int get growingDurationDays => growthDays;
-
-  String get waterNeeds => waterRequirement;
-
   String get plantingPeriodText {
     final value = plantingPeriod?.trim();
     return value == null || value.isEmpty

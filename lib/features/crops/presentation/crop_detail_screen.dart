@@ -74,12 +74,12 @@ class CropDetailScreen extends StatelessWidget {
             _CropInfoCard(
               icon: Icons.schedule,
               title: 'Okvirno trajanje uzgoja',
-              value: '${crop.growingDurationDays} dana',
+              value: '${crop.growthDays} dana',
             ),
             _CropInfoCard(
               icon: Icons.water_drop_outlined,
               title: 'Potrebe za vodom',
-              value: crop.waterNeeds,
+              value: crop.waterRequirement,
             ),
             const SizedBox(height: 12),
             Text(
