@@ -37,6 +37,8 @@ class AppTextField extends StatelessWidget {
         labelText: labelText,
         hintText: hintText,
         prefixIcon: icon == null ? null : Icon(icon),
+        // Long validation messages wrap instead of being cut off with "…".
+        errorMaxLines: 3,
       ),
     );
   }
