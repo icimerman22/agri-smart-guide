@@ -22,14 +22,20 @@ class HomeScreen extends StatelessWidget {
 
   AuthService get authService => dependencies.authService;
 
+  static const logoutErrorMessage = 'Odjava nije uspjela. Pokušajte ponovno.';
+
+  /// Signs out. On failure shows a user-friendly message instead of the raw
+  /// exception and replaces any previous message, so repeated attempts do
+  /// not queue SnackBars.
   Future<void> _handleLogout(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
     try {
       await authService.signOut();
-    } catch (e) {
+    } catch (_) {
       if (!context.mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('Greška prilikom odjave: $e')));
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(const SnackBar(content: Text(logoutErrorMessage)));
     }
   }
 
@@ -146,7 +152,9 @@ class HomeScreen extends StatelessWidget {
       ),
       body: Center(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24.0),
+          // Extra bottom space lets the last buttons scroll above a SnackBar,
+          // so the user can retry logout while the error message is shown.
+          padding: const EdgeInsets.fromLTRB(24, 24, 24, 96),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
