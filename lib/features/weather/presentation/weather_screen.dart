@@ -73,7 +73,11 @@ class _WeatherScreenState extends State<WeatherScreen> {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
       child: DropdownButtonFormField<Plot>(
-        value: currentSelection,
+        // initialValue is only read when the field is created, so the key
+        // recreates the field whenever the shown plot changes (e.g. the
+        // selected plot was deleted and the first one is used instead).
+        key: ValueKey(currentSelection?.id),
+        initialValue: currentSelection,
         decoration: const InputDecoration(
           labelText: 'Odaberi parcelu / lokaciju',
           border: OutlineInputBorder(),
