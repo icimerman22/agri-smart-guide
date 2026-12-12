@@ -193,6 +193,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   variant: AppButtonVariant.secondary,
                   onPressed: _loadProfile,
                 ),
+              const SizedBox(height: 12),
+              // Logout must not depend on the profile loading successfully.
+              _buildLogoutButton(),
             ],
           ),
         ),
@@ -274,15 +277,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
         const Divider(height: 32),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24),
-          child: AppButton(
-            key: SettingsKeys.logout,
-            text: _isLoggingOut ? 'Odjava...' : 'Odjava',
-            icon: Icons.logout,
-            variant: AppButtonVariant.secondary,
-            onPressed: _isLoggingOut ? null : _logout,
-          ),
+          child: _buildLogoutButton(),
         ),
       ],
+    );
+  }
+
+  Widget _buildLogoutButton() {
+    return AppButton(
+      key: SettingsKeys.logout,
+      text: _isLoggingOut ? 'Odjava...' : 'Odjava',
+      icon: Icons.logout,
+      variant: AppButtonVariant.secondary,
+      onPressed: _isLoggingOut ? null : _logout,
     );
   }
 }

@@ -111,6 +111,19 @@ void main() {
       expect(find.byKey(SettingsKeys.error), findsOneWidget);
       expect(find.byKey(SettingsKeys.retry), findsOneWidget);
     });
+
+    testWidgets('pogreška učitavanja i dalje dopušta odjavu', (tester) async {
+      repository.loadError = const ProfileException('unavailable');
+      await openSettings(tester);
+
+      expect(find.byKey(SettingsKeys.error), findsOneWidget);
+      await tapAuthButton(tester, SettingsKeys.logout);
+      await tester.pumpAndSettle();
+
+      expect(auth.signOutCalls, 1);
+      expect(auth.currentUser, isNull);
+      expect(find.byKey(AuthKeys.loginSubmit), findsOneWidget);
+    });
   });
 
   group('Odjava', () {
