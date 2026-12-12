@@ -149,11 +149,26 @@ class _PlotFormScreenState extends State<PlotFormScreen> {
             },
           ),
           const SizedBox(height: 12),
-          TextFormField(
-            controller: _soilTypeController,
-            decoration: const InputDecoration(labelText: 'Tip tla (npr. glinasto, pjeskovito) *'),
-            validator: (value) => value == null || value.isEmpty ? 'Unesite tip tla' : null,
-          ),
+              TextFormField(
+                controller: _soilTypeController,
+                decoration: const InputDecoration(
+                  labelText: 'Tip tla (npr. glinasto, pjeskovito) *',
+                ),
+                validator: (value) {
+                  final trimmed = value?.trim() ?? '';
+                  if (trimmed.isEmpty) return 'Unesite tip tla';
+
+                  if (RegExp(r'[0-9]').hasMatch(trimmed)) {
+                    return 'Tip tla ne smije sadržavati brojeve';
+                  }
+
+                  if (!RegExp(r'^[a-zA-ZčćžšđČĆŽŠĐ\s\-]+$').hasMatch(trimmed)) {
+                    return 'Unesite valjani naziv tipa tla (samo slova)';
+                  }
+
+                  return null;
+                },
+              ),
           const SizedBox(height: 12),
           Row(
             children: [
