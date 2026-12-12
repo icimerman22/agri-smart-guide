@@ -1,5 +1,5 @@
 name: agri_smart_guide
-description: "A smart agriculture management app for home gardeners and small farmers."
+description: "A smart farming application for managing crops, parcels, plantings, soil data and farm tasks."
 publish_to: 'none'
 
 version: 1.0.0+1
