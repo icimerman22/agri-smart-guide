@@ -10,12 +10,14 @@ import 'note_link_options.dart';
 class NoteFormScreen extends StatefulWidget {
   const NoteFormScreen({
     super.key,
+    this.parcelId,
     required this.ownerId,
     required this.noteRepository,
     required this.linkOptions,
     this.noteToEdit,
   });
 
+  final String? parcelId;
   final String ownerId;
   final NoteRepository noteRepository;
   final NoteLinkOptions linkOptions;
@@ -29,7 +31,7 @@ class _NoteFormScreenState extends State<NoteFormScreen> {
   final _formKey = GlobalKey<FormState>();
   late final _title = TextEditingController(text: widget.noteToEdit?.title);
   late final _content = TextEditingController(text: widget.noteToEdit?.content);
-  late String? _parcelId = widget.noteToEdit?.parcelId;
+  late String? _parcelId = widget.noteToEdit?.parcelId ?? widget.parcelId;
   late String? _cropId = widget.noteToEdit?.cropId;
   bool _parcelRemoved = false;
   bool _cropRemoved = false;

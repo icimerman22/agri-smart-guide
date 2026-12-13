@@ -1,3 +1,4 @@
+import 'package:agri_smart_guide/features/weather/domain/weather_repository.dart';
 import 'package:agri_smart_guide/app/app_dependencies.dart';
 import 'package:agri_smart_guide/features/auth/domain/auth_service.dart';
 import 'package:agri_smart_guide/features/notes/data/firestore_note_repository.dart';
@@ -18,6 +19,7 @@ import 'fake_task_repository.dart';
 
 AppDependencies testAppDependencies({
   required AuthService authService,
+  WeatherRepository? weatherRepository,
   ProfileRepository? profileRepository,
   TaskRepository? taskRepository,
   NoteRepository? noteRepository,
@@ -33,8 +35,10 @@ AppDependencies testAppDependencies({
     soilRepository: FirestoreSoilRepository(firestore: firestore),
     plantingRepository: FirestorePlantingRepository(firestore: firestore),
     cropDataSource: FakeCropCatalogDataSource(),
-    weatherRepository: OpenMeteoWeatherRepository(
-      client: MockClient((_) async => http.Response('', 503)),
-    ),
+    weatherRepository:
+        weatherRepository ??
+        OpenMeteoWeatherRepository(
+          client: MockClient((_) async => http.Response('', 503)),
+        ),
   );
 }

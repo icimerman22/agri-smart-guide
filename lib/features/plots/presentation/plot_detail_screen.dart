@@ -1,3 +1,4 @@
+import '../../../shared/widgets/app_components.dart';
 import 'package:flutter/material.dart';
 import '../../auth/domain/auth_service.dart';
 import '../../soil/domain/soil_repository.dart';
@@ -10,6 +11,7 @@ import 'plot_form_screen.dart';
 class PlotDetailScreen extends StatefulWidget {
   const PlotDetailScreen({
     super.key,
+    this.plotActions,
     required this.plot,
     required this.authService,
     required this.plotRepository,
@@ -17,6 +19,7 @@ class PlotDetailScreen extends StatefulWidget {
   });
 
   final Plot plot;
+  final Widget Function(Plot)? plotActions;
   final AuthService authService;
   final PlotRepository plotRepository;
   final SoilRepository soilRepository;
@@ -35,25 +38,11 @@ class _PlotDetailScreenState extends State<PlotDetailScreen> {
   Plot get plot => widget.plot;
 
   Future<void> _confirmAndDelete(BuildContext context) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Brisanje parcele'),
-        content: Text('Jeste li sigurni da želite obrisati parcelu "${plot.name}"?'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Odustani'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            style: TextButton.styleFrom(foregroundColor: Colors.red),
-            child: const Text('Obriši'),
-          ),
-        ],
-      ),
+    final confirmed = await confirmDeletion(
+      context,
+      'Brisanje parcele',
+      'Želite li obrisati parcelu "${plot.name}"?',
     );
-
     if (confirmed == true) {
       await widget.plotRepository.deletePlot(plot.id);
       if (!context.mounted) return;
@@ -111,6 +100,7 @@ class _PlotDetailScreenState extends State<PlotDetailScreen> {
               'Koordinate',
               'Lat: ${plot.coordinates.latitude}, Lng: ${plot.coordinates.longitude}',
             ),
+            if (widget.plotActions != null) widget.plotActions!(plot),
             const SizedBox(height: 32),
             StreamBuilder<SoilRecord?>(
               stream: _latestSoilRecord,
@@ -119,7 +109,7 @@ class _PlotDetailScreenState extends State<PlotDetailScreen> {
                   return const SoilRecommendationsUnavailable();
                 }
                 if (snapshot.connectionState == ConnectionState.waiting) {
-                  return const Center(child: CircularProgressIndicator());
+                  return const AppLoading();
                 }
                 return SoilRecommendationsSection(record: snapshot.data);
               },
@@ -142,13 +132,13 @@ class _PlotDetailScreenState extends State<PlotDetailScreen> {
             children: [
               Text(
                 label,
-                style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.grey),
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  color: Colors.grey,
+                ),
               ),
               const SizedBox(height: 4),
-              Text(
-                value,
-                style: const TextStyle(fontSize: 16),
-              ),
+              Text(value, style: const TextStyle(fontSize: 16)),
             ],
           ),
         ),

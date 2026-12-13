@@ -1,3 +1,4 @@
+import '../../../shared/widgets/app_components.dart';
 import 'package:flutter/material.dart';
 import '../../../shared/formatters/date_format.dart';
 import '../../plots/domain/plot_model.dart';
@@ -12,6 +13,9 @@ class WeatherScreen extends StatefulWidget {
     super.key,
     required this.weatherRepository,
     this.initialPlot,
+    this.onSelect,
+    this.sharedForecast,
+    this.onRefresh,
     this.availablePlots = const [],
     this.plotsStream,
     this.recommendationService = const WeatherRecommendationService(),
@@ -23,6 +27,9 @@ class WeatherScreen extends StatefulWidget {
   /// pravila, a testovi mogu predati servis s vlastitim pravilima.
   final WeatherRecommendationService recommendationService;
   final Plot? initialPlot;
+  final ValueChanged<Plot>? onSelect;
+  final Future<WeatherForecast>? sharedForecast;
+  final VoidCallback? onRefresh;
   final List<Plot> availablePlots;
   final Stream<List<Plot>>? plotsStream;
 
@@ -37,9 +44,23 @@ class _WeatherScreenState extends State<WeatherScreen> {
   @override
   void initState() {
     super.initState();
-    _selectedPlot = widget.initialPlot ??
+    _selectedPlot =
+        widget.initialPlot ??
         (widget.availablePlots.isNotEmpty ? widget.availablePlots.first : null);
-    _loadForecast();
+    if (widget.sharedForecast == null) {
+      _loadForecast();
+    } else {
+      _forecastFuture = widget.sharedForecast;
+    }
+  }
+
+  @override
+  void didUpdateWidget(WeatherScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.sharedForecast != null) {
+      _selectedPlot = widget.initialPlot;
+      _forecastFuture = widget.sharedForecast;
+    }
   }
 
   double get _latitude => _selectedPlot?.coordinates.latitude ?? 45.815;
@@ -67,8 +88,9 @@ class _WeatherScreenState extends State<WeatherScreen> {
   Widget _buildPlotSelector(List<Plot> plots) {
     if (plots.isEmpty) return const SizedBox.shrink();
 
-    final currentSelection =
-    plots.contains(_selectedPlot) ? _selectedPlot : plots.first;
+    final currentSelection = plots.contains(_selectedPlot)
+        ? _selectedPlot
+        : plots.first;
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
@@ -78,6 +100,7 @@ class _WeatherScreenState extends State<WeatherScreen> {
         // selected plot was deleted and the first one is used instead).
         key: ValueKey(currentSelection?.id),
         initialValue: currentSelection,
+        isExpanded: true,
         decoration: const InputDecoration(
           labelText: 'Odaberi parcelu / lokaciju',
           border: OutlineInputBorder(),
@@ -85,17 +108,22 @@ class _WeatherScreenState extends State<WeatherScreen> {
         items: plots
             .map(
               (plot) => DropdownMenuItem<Plot>(
-            value: plot,
-            child: Text(
-              plot.locationName.isNotEmpty
-                  ? '${plot.name} (${plot.locationName})'
-                  : plot.name,
-            ),
-          ),
-        )
+                value: plot,
+                child: Text(
+                  plot.locationName.isNotEmpty
+                      ? '${plot.name} (${plot.locationName})'
+                      : plot.name,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            )
             .toList(),
         onChanged: (plot) {
           if (plot == null) return;
+          if (widget.onSelect != null) {
+            widget.onSelect!(plot);
+            return;
+          }
           setState(() {
             _selectedPlot = plot;
           });
@@ -114,7 +142,7 @@ class _WeatherScreenState extends State<WeatherScreen> {
           IconButton(
             icon: const Icon(Icons.refresh),
             tooltip: 'Osvježi prognozu',
-            onPressed: _loadForecast,
+            onPressed: widget.onRefresh ?? _loadForecast,
           ),
         ],
       ),
@@ -145,7 +173,7 @@ class _WeatherScreenState extends State<WeatherScreen> {
               future: _forecastFuture,
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting) {
-                  return const Center(child: CircularProgressIndicator());
+                  return const AppLoading();
                 }
 
                 if (snapshot.hasError) {
@@ -171,7 +199,7 @@ class _WeatherScreenState extends State<WeatherScreen> {
                           ),
                           const SizedBox(height: 16),
                           ElevatedButton.icon(
-                            onPressed: _loadForecast,
+                            onPressed: widget.onRefresh ?? _loadForecast,
                             icon: const Icon(Icons.refresh),
                             label: const Text('Pokušaj ponovno'),
                           ),
@@ -189,20 +217,32 @@ class _WeatherScreenState extends State<WeatherScreen> {
                 }
 
                 final current = forecast.current;
-                final currentDescription =
-                WeatherCodeMapper.describe(current.weatherCode);
-                final currentIcon =
-                WeatherCodeMapper.iconFor(current.weatherCode);
+                final currentDescription = WeatherCodeMapper.describe(
+                  current.weatherCode,
+                );
+                final currentIcon = WeatherCodeMapper.iconFor(
+                  current.weatherCode,
+                );
 
                 return RefreshIndicator(
                   onRefresh: () async {
-                    _loadForecast();
-                    await _forecastFuture;
+                    if (widget.onRefresh != null) {
+                      widget.onRefresh!();
+                      await WidgetsBinding.instance.endOfFrame;
+                    } else {
+                      _loadForecast();
+                    }
+                    try {
+                      await _forecastFuture;
+                    } catch (_) {
+                      /* FutureBuilder displays the error. */
+                    }
                   },
                   child: ListView(
                     padding: const EdgeInsets.all(16),
                     children: [
-                      Card(
+                      AppCard(
+                        padding: EdgeInsets.zero,
                         child: Padding(
                           padding: const EdgeInsets.all(16),
                           child: Column(
@@ -225,22 +265,24 @@ class _WeatherScreenState extends State<WeatherScreen> {
                                     color: Colors.green.shade700,
                                   ),
                                   const SizedBox(width: 16),
-                                  Column(
-                                    crossAxisAlignment:
-                                    CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        '${current.temperature.toStringAsFixed(1)} °C',
-                                        style: const TextStyle(
-                                          fontSize: 32,
-                                          fontWeight: FontWeight.bold,
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          '${current.temperature.toStringAsFixed(1)} °C',
+                                          style: const TextStyle(
+                                            fontSize: 32,
+                                            fontWeight: FontWeight.bold,
+                                          ),
                                         ),
-                                      ),
-                                      Text(
-                                        currentDescription,
-                                        style: const TextStyle(fontSize: 16),
-                                      ),
-                                    ],
+                                        Text(
+                                          currentDescription,
+                                          style: const TextStyle(fontSize: 16),
+                                        ),
+                                      ],
+                                    ),
                                   ),
                                 ],
                               ),
@@ -265,18 +307,22 @@ class _WeatherScreenState extends State<WeatherScreen> {
                       ),
                       const SizedBox(height: 8),
                       ...forecast.daily.map((dayItem) {
-                        final description =
-                        WeatherCodeMapper.describe(dayItem.weatherCode);
-                        final icon =
-                        WeatherCodeMapper.iconFor(dayItem.weatherCode);
-                        return Card(
+                        final description = WeatherCodeMapper.describe(
+                          dayItem.weatherCode,
+                        );
+                        final icon = WeatherCodeMapper.iconFor(
+                          dayItem.weatherCode,
+                        );
+                        return AppCard(
+                          padding: EdgeInsets.zero,
                           margin: const EdgeInsets.only(bottom: 8),
                           child: ListTile(
                             leading: Icon(icon, color: Colors.green.shade700),
                             title: Text(
                               formatShortDate(dayItem.date),
-                              style:
-                              const TextStyle(fontWeight: FontWeight.bold),
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
                             subtitle: Text(description),
                             trailing: Text(

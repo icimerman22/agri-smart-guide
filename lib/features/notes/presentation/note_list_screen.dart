@@ -1,3 +1,4 @@
+import '../../../shared/widgets/app_components.dart';
 import '../../crops/domain/crop_catalog_data_source.dart';
 import 'package:flutter/material.dart';
 
@@ -14,6 +15,7 @@ import 'note_link_options.dart';
 class NoteListScreen extends StatefulWidget {
   const NoteListScreen({
     super.key,
+    this.parcelId,
     required this.authService,
     required this.ownerId,
     required this.noteRepository,
@@ -21,6 +23,7 @@ class NoteListScreen extends StatefulWidget {
     required this.cropDataSource,
   });
 
+  final String? parcelId;
   final AuthService authService;
   final String ownerId;
   final NoteRepository noteRepository;
@@ -76,6 +79,7 @@ class _NoteListScreenState extends State<NoteListScreen> {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => NoteFormScreen(
+          parcelId: widget.parcelId,
           ownerId: widget.ownerId,
           noteRepository: widget.noteRepository,
           linkOptions: _linkOptions,
@@ -104,9 +108,10 @@ class _NoteListScreenState extends State<NoteListScreen> {
             ?_linkOptions.parcelLabel(note.parcelId),
             ?_linkOptions.cropLabel(note.cropId),
           ].join(' • ');
-          return Card(
+          return AppCard(
+            padding: EdgeInsets.zero,
             key: NoteKeys.listItem(note.id),
-            margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+            margin: AppSpace.tile,
             child: ListTile(
               leading: const Icon(Icons.sticky_note_2_outlined),
               title: Text(
@@ -142,7 +147,7 @@ class _NoteListScreenState extends State<NoteListScreen> {
         stream: _notes,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
+            return const AppLoading();
           }
           if (snapshot.hasError) {
             return Center(
@@ -161,7 +166,14 @@ class _NoteListScreenState extends State<NoteListScreen> {
               ),
             );
           }
-          return _buildList(snapshot.data ?? const []);
+          return _buildList(
+            (snapshot.data ?? const [])
+                .where(
+                  (e) =>
+                      widget.parcelId == null || e.parcelId == widget.parcelId,
+                )
+                .toList(),
+          );
         },
       ),
       floatingActionButton: FloatingActionButton(

@@ -78,7 +78,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.byType(HomeScreen), findsOneWidget);
         expect(auth.currentUser?.email, 'user@example.com');
-        expect(find.textContaining('user@example.com'), findsOneWidget);
+        expect(find.text('Današnji zadaci'), findsOneWidget);
         expectNoPreviousRoute(tester);
         await tester.binding.handlePopRoute();
         await tester.pumpAndSettle();

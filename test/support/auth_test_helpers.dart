@@ -1,3 +1,4 @@
+import 'package:agri_smart_guide/features/auth/presentation/auth_keys.dart';
 import 'package:agri_smart_guide/app/app.dart';
 import 'package:agri_smart_guide/features/notes/domain/note_repository.dart';
 import 'package:agri_smart_guide/features/tasks/domain/task_repository.dart';
@@ -34,7 +35,12 @@ Future<void> enterAuthText(WidgetTester tester, Key key, String text) async {
 }
 
 Future<void> tapAuthButton(WidgetTester tester, Key key) async {
+  if (key == AuthKeys.logout && find.byKey(key).evaluate().isEmpty) {
+    await tester.tap(find.text('Više'));
+    await tester.pumpAndSettle();
+  }
   await tester.ensureVisible(find.byKey(key));
+  await tester.pump();
   await tester.tap(find.byKey(key));
   await tester.pump();
 }

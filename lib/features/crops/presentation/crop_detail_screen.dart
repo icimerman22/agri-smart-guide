@@ -1,3 +1,4 @@
+import '../../../shared/widgets/app_components.dart';
 import 'package:flutter/material.dart';
 
 import '../../../shared/models/crop.dart';
@@ -5,57 +6,42 @@ import '../../../shared/models/crop.dart';
 class CropDetailScreen extends StatelessWidget {
   final Crop crop;
 
-  const CropDetailScreen({
-    super.key,
-    required this.crop,
-  });
+  const CropDetailScreen({super.key, required this.crop});
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(crop.name),
-      ),
+      appBar: AppBar(title: Text(crop.name)),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
+            Container(
+              height: 180,
+              decoration: BoxDecoration(
+                color: colors.primaryContainer,
+                borderRadius: BorderRadius.circular(16),
+              ),
 
-          Container(
-          height: 180,
-          decoration: BoxDecoration(
-            color: colors.primaryContainer,
-            borderRadius: BorderRadius.circular(16),
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: crop.imageUrl == null
-              ? Icon(
-            Icons.eco,
-            size: 72,
-            color: colors.onPrimaryContainer,
-          )
-              : Image.network(
-            crop.imageUrl!,
-            fit: BoxFit.cover,
-            width: double.infinity,
-            errorBuilder: (context, error, stackTrace) {
-              return Icon(
-                Icons.eco,
-                size: 72,
-                color: colors.onPrimaryContainer,
-              );
-            },
-          ),
-        ),
-            const SizedBox(height: 20),
-            Text(
-              crop.name,
-              style: Theme.of(context)
-                  .textTheme
-                  .headlineMedium,
+              child: crop.imageUrl == null
+                  ? Icon(Icons.eco, size: 72, color: colors.onPrimaryContainer)
+                  : Image.network(
+                      crop.imageUrl!,
+                      fit: BoxFit.cover,
+                      width: double.infinity,
+                      errorBuilder: (context, error, stackTrace) {
+                        return Icon(
+                          Icons.eco,
+                          size: 72,
+                          color: colors.onPrimaryContainer,
+                        );
+                      },
+                    ),
             ),
+            const SizedBox(height: 20),
+            Text(crop.name, style: Theme.of(context).textTheme.headlineMedium),
             const SizedBox(height: 8),
             Text(
               crop.description,
@@ -85,7 +71,7 @@ class CropDetailScreen extends StatelessWidget {
             const SizedBox(height: 12),
             Text(
               'Podaci su informativni. Uvjeti uzgoja mogu '
-                  'ovisiti o sorti, lokaciji i vremenskim prilikama.',
+              'ovisiti o sorti, lokaciji i vremenskim prilikama.',
               style: Theme.of(context).textTheme.bodySmall,
             ),
           ],
@@ -108,7 +94,8 @@ class _CropInfoCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
+    return AppCard(
+      padding: EdgeInsets.zero,
       margin: const EdgeInsets.only(bottom: 12),
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -121,12 +108,7 @@ class _CropInfoCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    title,
-                    style: Theme.of(context)
-                        .textTheme
-                        .titleSmall,
-                  ),
+                  Text(title, style: Theme.of(context).textTheme.titleSmall),
                   const SizedBox(height: 6),
                   Text(value),
                 ],

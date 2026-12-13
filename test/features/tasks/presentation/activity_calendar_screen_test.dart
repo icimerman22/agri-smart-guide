@@ -139,7 +139,7 @@ void main() {
       addTearDown(repository.close);
       await _openTaskList(tester, repository);
       await _openCalendar(tester);
-      expect(repository.watchedOwnerIds, [_user.uid, _user.uid]);
+      expect(repository.watchedOwnerIds, [_user.uid, _user.uid, _user.uid]);
 
       final today = DateTime.now();
       final localizations = _calendarLocalizations(tester);
@@ -312,7 +312,7 @@ void main() {
       expect(_marker(tester, newDate), findsNothing);
       expect(find.text(task.title), findsNothing);
       expect(find.text(_emptyCalendar), findsOneWidget);
-      expect(repository.watchedOwnerIds, [_user.uid, _user.uid]);
+      expect(repository.watchedOwnerIds, [_user.uid, _user.uid, _user.uid]);
     },
   );
 

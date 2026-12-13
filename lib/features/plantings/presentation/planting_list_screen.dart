@@ -1,3 +1,4 @@
+import '../../../shared/widgets/app_components.dart';
 import 'package:flutter/material.dart';
 
 import '../../../shared/formatters/date_format.dart';
@@ -17,12 +18,14 @@ import 'planting_keys.dart';
 class PlantingListScreen extends StatefulWidget {
   const PlantingListScreen({
     super.key,
+    this.parcelId,
     required this.authService,
     required this.plotRepository,
     required this.plantingRepository,
     required this.cropDataSource,
   });
 
+  final String? parcelId;
   final AuthService authService;
   final PlotRepository plotRepository;
   final PlantingRepository plantingRepository;
@@ -70,6 +73,7 @@ class _PlantingListScreenState extends State<PlantingListScreen> {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => PlantingFormScreen(
+          parcelId: widget.parcelId,
           authService: widget.authService,
           plotRepository: widget.plotRepository,
           plantingRepository: widget.plantingRepository,
@@ -106,10 +110,12 @@ class _PlantingListScreenState extends State<PlantingListScreen> {
       itemBuilder: (context, index) {
         final planting = sorted[index];
         final cropName = crops[planting.cropId]?.name ?? planting.cropId;
-        final parcelName = plots[planting.parcelId]?.name ?? 'Nepoznata parcela';
-        return Card(
+        final parcelName =
+            plots[planting.parcelId]?.name ?? 'Nepoznata parcela';
+        return AppCard(
+          padding: EdgeInsets.zero,
           key: PlantingKeys.listItem(planting.id),
-          margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+          margin: AppSpace.tile,
           child: ListTile(
             leading: const CircleAvatar(
               backgroundColor: Colors.green,
@@ -201,7 +207,17 @@ class _PlantingListScreenState extends State<PlantingListScreen> {
                     child: CircularProgressIndicator(),
                   );
                 }
-                return _buildList(plantingsSnapshot.data!, crops, plots);
+                return _buildList(
+                  (plantingsSnapshot.data!)
+                      .where(
+                        (e) =>
+                            widget.parcelId == null ||
+                            e.parcelId == widget.parcelId,
+                      )
+                      .toList(),
+                  crops,
+                  plots,
+                );
               },
             );
           },

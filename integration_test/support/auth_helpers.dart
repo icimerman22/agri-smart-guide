@@ -34,7 +34,12 @@ Future<void> startApp(WidgetTester tester) async {
 }
 
 Future<void> tap(WidgetTester tester, Key key) async {
+  if (key == AuthKeys.logout && find.byKey(key).evaluate().isEmpty) {
+    await tester.tap(find.text('Više'));
+    await tester.pumpAndSettle();
+  }
   await tester.ensureVisible(find.byKey(key));
+  await tester.pump();
   await tester.tap(find.byKey(key));
   await tester.pump();
 }

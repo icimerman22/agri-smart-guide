@@ -13,6 +13,7 @@ import '../../crops/domain/crop_catalog_data_source.dart';
 class PlantingFormScreen extends StatefulWidget {
   const PlantingFormScreen({
     super.key,
+    this.parcelId,
     required this.authService,
     required this.plotRepository,
     required this.plantingRepository,
@@ -20,6 +21,7 @@ class PlantingFormScreen extends StatefulWidget {
     this.today,
   });
 
+  final String? parcelId;
   final AuthService authService;
   final PlotRepository plotRepository;
   final PlantingRepository plantingRepository;
@@ -40,7 +42,7 @@ class _PlantingFormScreenState extends State<PlantingFormScreen> {
   List<Crop> _crops = const [];
   List<Plot> _plots = const [];
   String? _selectedCropId;
-  String? _selectedParcelId;
+  late String? _selectedParcelId = widget.parcelId;
   DateTime? _plantedAt;
   bool _isSaving = false;
 
@@ -114,7 +116,9 @@ class _PlantingFormScreenState extends State<PlantingFormScreen> {
   }
 
   void _showMessage(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   Future<void> _save() async {

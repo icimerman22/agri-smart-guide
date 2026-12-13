@@ -1,3 +1,4 @@
+import '../../../shared/widgets/app_components.dart';
 import 'package:flutter/material.dart';
 import '../../auth/domain/auth_service.dart';
 import '../../soil/domain/soil_repository.dart';
@@ -9,11 +10,13 @@ import 'plot_form_screen.dart';
 class PlotListScreen extends StatelessWidget {
   const PlotListScreen({
     super.key,
+    this.plotActions,
     required this.authService,
     required this.plotRepository,
     required this.soilRepository,
   });
 
+  final Widget Function(Plot)? plotActions;
   final AuthService authService;
   final PlotRepository plotRepository;
   final SoilRepository soilRepository;
@@ -29,18 +32,18 @@ class PlotListScreen extends StatelessWidget {
     }
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Moje parcele'),
-      ),
+      appBar: AppBar(title: const Text('Moje parcele')),
       body: StreamBuilder<List<Plot>>(
         stream: plotRepository.watchPlots(currentUser.uid),
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
+            return const AppLoading();
           }
 
           if (snapshot.hasError) {
-            return Center(child: Text('Došlo je do pogreške: ${snapshot.error}'));
+            return Center(
+              child: Text('Došlo je do pogreške: ${snapshot.error}'),
+            );
           }
 
           final plots = snapshot.data ?? [];
@@ -81,8 +84,9 @@ class PlotListScreen extends StatelessWidget {
             itemCount: plots.length,
             itemBuilder: (context, index) {
               final plot = plots[index];
-              return Card(
-                margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              return AppCard(
+                padding: EdgeInsets.zero,
+                margin: AppSpace.tile,
                 child: ListTile(
                   leading: const CircleAvatar(
                     backgroundColor: Colors.green,
@@ -92,9 +96,7 @@ class PlotListScreen extends StatelessWidget {
                     plot.name,
                     style: const TextStyle(fontWeight: FontWeight.bold),
                   ),
-                  subtitle: Text(
-                    '${plot.locationName} • ${plot.areaHa} ha',
-                  ),
+                  subtitle: Text('${plot.locationName} • ${plot.areaHa} ha'),
                   trailing: const Icon(Icons.arrow_forward_ios, size: 16),
                   onTap: () {
                     Navigator.push(
@@ -102,6 +104,7 @@ class PlotListScreen extends StatelessWidget {
                       MaterialPageRoute(
                         builder: (context) => PlotDetailScreen(
                           plot: plot,
+                          plotActions: plotActions,
                           authService: authService,
                           plotRepository: plotRepository,
                           soilRepository: soilRepository,

@@ -8,11 +8,13 @@ import '../../../shared/widgets/app_button.dart';
 class TaskFormScreen extends StatefulWidget {
   const TaskFormScreen({
     super.key,
+    this.parcelId,
     required this.ownerId,
     required this.onSave,
     this.taskToEdit,
   });
 
+  final String? parcelId;
   final String ownerId;
   final Future<void> Function(FarmTask) onSave;
   final FarmTask? taskToEdit;
@@ -68,7 +70,7 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
     final task = FarmTask(
       id: existing?.id ?? '',
       ownerId: widget.ownerId,
-      parcelId: existing?.parcelId,
+      parcelId: existing?.parcelId ?? widget.parcelId,
       title: _title.text.trim(),
       description: _description.text.trim(),
       type: existing?.type ?? 'general',

@@ -1,3 +1,4 @@
+import '../../../shared/widgets/app_components.dart';
 import 'package:flutter/material.dart';
 
 import '../../../shared/models/crop.dart';
@@ -7,14 +8,10 @@ import 'crop_detail_screen.dart';
 class CropCatalogScreen extends StatefulWidget {
   final CropCatalogDataSource dataSource;
 
-  const CropCatalogScreen({
-    super.key,
-    required this.dataSource,
-  });
+  const CropCatalogScreen({super.key, required this.dataSource});
 
   @override
-  State<CropCatalogScreen> createState() =>
-      _CropCatalogScreenState();
+  State<CropCatalogScreen> createState() => _CropCatalogScreenState();
 }
 
 class _CropCatalogScreenState extends State<CropCatalogScreen> {
@@ -38,18 +35,14 @@ class _CropCatalogScreenState extends State<CropCatalogScreen> {
 
   void _openDetails(Crop crop) {
     Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => CropDetailScreen(crop: crop),
-      ),
+      MaterialPageRoute<void>(builder: (_) => CropDetailScreen(crop: crop)),
     );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Katalog kultura'),
-      ),
+      appBar: AppBar(title: const Text('Katalog kultura')),
       body: Column(
         children: [
           Padding(
@@ -75,11 +68,8 @@ class _CropCatalogScreenState extends State<CropCatalogScreen> {
             child: FutureBuilder<List<Crop>>(
               future: _cropsFuture,
               builder: (context, snapshot) {
-                if (snapshot.connectionState !=
-                    ConnectionState.done) {
-                  return const Center(
-                    child: CircularProgressIndicator(),
-                  );
+                if (snapshot.connectionState != ConnectionState.done) {
+                  return const Center(child: CircularProgressIndicator());
                 }
 
                 if (snapshot.hasError) {
@@ -89,10 +79,7 @@ class _CropCatalogScreenState extends State<CropCatalogScreen> {
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(
-                            Icons.error_outline,
-                            size: 48,
-                          ),
+                          const Icon(Icons.error_outline, size: 48),
                           const SizedBox(height: 12),
                           const Text(
                             'Nije moguće učitati katalog kultura.',
@@ -113,8 +100,7 @@ class _CropCatalogScreenState extends State<CropCatalogScreen> {
                 final allCrops = snapshot.data ?? <Crop>[];
 
                 final filteredCrops = allCrops.where((crop) {
-                  final searchText =
-                  '${crop.name} ${crop.description}'
+                  final searchText = '${crop.name} ${crop.description}'
                       .toLowerCase();
 
                   return searchText.contains(_searchQuery);
@@ -127,10 +113,7 @@ class _CropCatalogScreenState extends State<CropCatalogScreen> {
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(
-                            Icons.search_off,
-                            size: 48,
-                          ),
+                          const Icon(Icons.search_off, size: 48),
                           const SizedBox(height: 12),
                           Text(
                             allCrops.isEmpty
@@ -145,58 +128,43 @@ class _CropCatalogScreenState extends State<CropCatalogScreen> {
                 }
 
                 return ListView.separated(
-                  padding: const EdgeInsets.fromLTRB(
-                    16,
-                    0,
-                    16,
-                    16,
-                  ),
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                   itemCount: filteredCrops.length,
-                  separatorBuilder: (_, _) =>
-                  const SizedBox(height: 8),
+                  separatorBuilder: (_, _) => const SizedBox(height: 8),
                   itemBuilder: (context, index) {
                     final crop = filteredCrops[index];
 
                     final imageUrl = crop.imageUrl;
 
-                    final plantingPeriod =
-                    crop.plantingPeriod?.trim();
+                    final plantingPeriod = crop.plantingPeriod?.trim();
 
-                    return Card(
-                      clipBehavior: Clip.antiAlias,
+                    return AppCard(
+                      padding: EdgeInsets.zero,
+
                       child: ListTile(
                         contentPadding: const EdgeInsets.all(12),
                         leading: CircleAvatar(
                           radius: 26,
-                          backgroundColor: Theme.of(context)
-                              .colorScheme
-                              .primaryContainer,
-                          child: imageUrl == null ||
-                              imageUrl.trim().isEmpty
+                          backgroundColor: Theme.of(
+                            context,
+                          ).colorScheme.primaryContainer,
+                          child: imageUrl == null || imageUrl.trim().isEmpty
                               ? const Icon(Icons.eco_outlined)
                               : ClipOval(
-                            child: Image.network(
-                              imageUrl,
-                              width: 52,
-                              height: 52,
-                              fit: BoxFit.cover,
-                              errorBuilder: (
-                                  context,
-                                  error,
-                                  stackTrace,
-                                  ) {
-                                return const Icon(
-                                  Icons.eco_outlined,
-                                );
-                              },
-                            ),
-                          ),
+                                  child: Image.network(
+                                    imageUrl,
+                                    width: 52,
+                                    height: 52,
+                                    fit: BoxFit.cover,
+                                    errorBuilder: (context, error, stackTrace) {
+                                      return const Icon(Icons.eco_outlined);
+                                    },
+                                  ),
+                                ),
                         ),
                         title: Text(
                           crop.name,
-                          style: const TextStyle(
-                            fontWeight: FontWeight.bold,
-                          ),
+                          style: const TextStyle(fontWeight: FontWeight.bold),
                         ),
                         subtitle: Padding(
                           padding: const EdgeInsets.only(top: 4),
@@ -206,9 +174,7 @@ class _CropCatalogScreenState extends State<CropCatalogScreen> {
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
-                        trailing: const Icon(
-                          Icons.chevron_right,
-                        ),
+                        trailing: const Icon(Icons.chevron_right),
                         onTap: () => _openDetails(crop),
                       ),
                     );

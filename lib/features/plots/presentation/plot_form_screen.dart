@@ -1,3 +1,5 @@
+import '../../../shared/widgets/app_button.dart';
+import '../../../shared/widgets/app_text_field.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import '../../auth/domain/auth_service.dart';
@@ -37,11 +39,19 @@ class _PlotFormScreenState extends State<PlotFormScreen> {
     super.initState();
     final plot = widget.plotToEdit;
     _nameController = TextEditingController(text: plot?.name ?? '');
-    _locationNameController = TextEditingController(text: plot?.locationName ?? '');
-    _areaHaController = TextEditingController(text: plot?.areaHa != null ? plot!.areaHa.toString() : '');
+    _locationNameController = TextEditingController(
+      text: plot?.locationName ?? '',
+    );
+    _areaHaController = TextEditingController(
+      text: plot?.areaHa != null ? plot!.areaHa.toString() : '',
+    );
     _soilTypeController = TextEditingController(text: plot?.soilType ?? '');
-    _latController = TextEditingController(text: plot?.coordinates.latitude.toString() ?? '45.815');
-    _lngController = TextEditingController(text: plot?.coordinates.longitude.toString() ?? '15.981');
+    _latController = TextEditingController(
+      text: plot?.coordinates.latitude.toString() ?? '45.815',
+    );
+    _lngController = TextEditingController(
+      text: plot?.coordinates.longitude.toString() ?? '15.981',
+    );
   }
 
   @override
@@ -104,9 +114,9 @@ class _PlotFormScreenState extends State<PlotFormScreen> {
       if (!mounted) return;
       Navigator.pop(context);
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Greška prilikom spremanja: $e')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Greška prilikom spremanja: $e')));
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -117,38 +127,42 @@ class _PlotFormScreenState extends State<PlotFormScreen> {
     final isEditing = widget.plotToEdit != null;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(isEditing ? 'Uredi parcelu' : 'Nova parcela'),
-      ),
+      appBar: AppBar(title: Text(isEditing ? 'Uredi parcelu' : 'Nova parcela')),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Form(
           key: _formKey,
           child: ListView(
             children: [
-            TextFormField(
-            controller: _nameController,
-            decoration: const InputDecoration(labelText: 'Naziv parcele / vrta *'),
-            validator: (value) => value == null || value.isEmpty ? 'Unesite naziv parcele' : null,
-          ),
-          const SizedBox(height: 12),
-          TextFormField(
-            controller: _locationNameController,
-            decoration: const InputDecoration(labelText: 'Naziv lokacije / adresa *'),
-            validator: (value) => value == null || value.isEmpty ? 'Unesite lokaciju' : null,
-          ),
-          const SizedBox(height: 12),
-          TextFormField(
-            controller: _areaHaController,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: const InputDecoration(labelText: 'Površina (u hektarima - ha) *'),
-            validator: (value) {
-              if (value == null || value.isEmpty) return 'Unesite površinu';
-              if (double.tryParse(value) == null) return 'Unesite valjani broj';
-              return null;
-            },
-          ),
-          const SizedBox(height: 12),
+              AppTextField(
+                controller: _nameController,
+                labelText: 'Naziv parcele / vrta *',
+                validator: (value) => value == null || value.isEmpty
+                    ? 'Unesite naziv parcele'
+                    : null,
+              ),
+              const SizedBox(height: 12),
+              AppTextField(
+                controller: _locationNameController,
+                labelText: 'Naziv lokacije / adresa *',
+                validator: (value) =>
+                    value == null || value.isEmpty ? 'Unesite lokaciju' : null,
+              ),
+              const SizedBox(height: 12),
+              AppTextField(
+                controller: _areaHaController,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                labelText: 'Površina (u hektarima - ha) *',
+                validator: (value) {
+                  if (value == null || value.isEmpty) return 'Unesite površinu';
+                  if (double.tryParse(value) == null)
+                    return 'Unesite valjani broj';
+                  return null;
+                },
+              ),
+              const SizedBox(height: 12),
               TextFormField(
                 controller: _soilTypeController,
                 decoration: const InputDecoration(
@@ -169,48 +183,43 @@ class _PlotFormScreenState extends State<PlotFormScreen> {
                   return null;
                 },
               ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: TextFormField(
-                  controller: _latController,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  decoration: const InputDecoration(labelText: 'Geografska širina (Lat)'),
-                ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: AppTextField(
+                      controller: _latController,
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                      labelText: 'Geografska širina (Lat)',
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: AppTextField(
+                      controller: _lngController,
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                      labelText: 'Geografska dužina (Lng)',
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: TextFormField(
-                  controller: _lngController,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  decoration: const InputDecoration(labelText: 'Geografska dužina (Lng)'),
-                ),
+              const SizedBox(height: 32),
+              AppButton(
+                onPressed: _isLoading ? null : _savePlot,
+                text: _isLoading
+                    ? 'Spremanje…'
+                    : isEditing
+                    ? 'Spremi promjene'
+                    : 'Dodaj parcelu',
               ),
             ],
           ),
-          const SizedBox(height: 32),
-              ElevatedButton(
-                onPressed: _isLoading ? null : _savePlot,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.green,
-                  foregroundColor: Colors.white,
-                ),
-                child: _isLoading
-                    ? const SizedBox(
-                  width: 20,
-                  height: 20,
-                  child: CircularProgressIndicator(
-                    color: Colors.white,
-                    strokeWidth: 2,
-                  ),
-                )
-                    : Text(isEditing ? 'Spremi promjene' : 'Dodaj parcelu'),
-              ),
-        ],
+        ),
       ),
-    ),
-    ),
     );
   }
 }

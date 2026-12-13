@@ -1,3 +1,4 @@
+import '../../../shared/widgets/app_components.dart';
 import 'package:flutter/material.dart';
 
 import '../../../shared/formatters/date_format.dart';
@@ -158,7 +159,7 @@ class _NoteDetailScreenState extends State<NoteDetailScreen> {
         final note = snapshot.data;
         final Widget body;
         if (snapshot.connectionState == ConnectionState.waiting) {
-          body = const Center(child: CircularProgressIndicator());
+          body = const AppLoading();
         } else if (snapshot.hasError || note == null) {
           body = const Center(
             key: NoteKeys.detailNotFound,

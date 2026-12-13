@@ -1,3 +1,4 @@
+import '../../../shared/widgets/app_components.dart';
 import 'package:flutter/material.dart';
 
 import '../../auth/domain/auth_service.dart';
@@ -10,12 +11,14 @@ import '../domain/soil_validators.dart';
 class SoilFormScreen extends StatefulWidget {
   const SoilFormScreen({
     super.key,
+    this.parcelId,
     required this.authService,
     required this.plotRepository,
     required this.soilRepository,
     this.recordToEdit,
   });
 
+  final String? parcelId;
   final AuthService authService;
   final PlotRepository plotRepository;
   final SoilRepository soilRepository;
@@ -40,11 +43,9 @@ class _SoilFormScreenState extends State<SoilFormScreen> {
   void initState() {
     super.initState();
     final record = widget.recordToEdit;
-    _selectedParcelId = record?.parcelId;
+    _selectedParcelId = record?.parcelId ?? widget.parcelId;
 
-    _phController = TextEditingController(
-      text: record?.ph.toString() ?? '',
-    );
+    _phController = TextEditingController(text: record?.ph.toString() ?? '');
 
     _moistureController = TextEditingController(
       text: record?.moisturePercent.toString() ?? '',
@@ -112,9 +113,9 @@ class _SoilFormScreenState extends State<SoilFormScreen> {
           ? error.message
           : 'Spremanje podataka o tlu nije uspjelo: $error';
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(message)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(message)));
     } finally {
       if (mounted) {
         setState(() {
@@ -125,9 +126,7 @@ class _SoilFormScreenState extends State<SoilFormScreen> {
   }
 
   Widget _buildForm(List<Plot> plots) {
-    final selectedId = plots.any(
-          (plot) => plot.id == _selectedParcelId,
-    )
+    final selectedId = plots.any((plot) => plot.id == _selectedParcelId)
         ? _selectedParcelId
         : null;
 
@@ -137,20 +136,15 @@ class _SoilFormScreenState extends State<SoilFormScreen> {
         padding: const EdgeInsets.all(16),
         children: [
           Text(
-            _isEditing
-                ? 'Uredi podatke o tlu'
-                : 'Novo mjerenje tla',
-            style: const TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.bold,
-            ),
+            _isEditing ? 'Uredi podatke o tlu' : 'Novo mjerenje tla',
+            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
           ),
 
           const SizedBox(height: 8),
 
           const Text(
             'Odaberite parcelu i unesite izmjerene '
-                'vrijednosti pH i vlažnosti tla.',
+            'vrijednosti pH i vlažnosti tla.',
           ),
 
           const SizedBox(height: 24),
@@ -171,13 +165,13 @@ class _SoilFormScreenState extends State<SoilFormScreen> {
                   child: Text(plot.name),
                 ),
             ],
-            onChanged:_isSaving
+            onChanged: _isSaving
                 ? null
                 : (value) {
-              setState(() {
-                _selectedParcelId = value;
-              });
-            },
+                    setState(() {
+                      _selectedParcelId = value;
+                    });
+                  },
             validator: (value) {
               if (value == null) {
                 return 'Odaberite parcelu.';
@@ -191,9 +185,7 @@ class _SoilFormScreenState extends State<SoilFormScreen> {
           TextFormField(
             controller: _phController,
             enabled: !_isSaving,
-            keyboardType: const TextInputType.numberWithOptions(
-              decimal: true,
-            ),
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
             decoration: const InputDecoration(
               labelText: 'pH vrijednost tla *',
               hintText: 'npr. 6,5',
@@ -209,9 +201,7 @@ class _SoilFormScreenState extends State<SoilFormScreen> {
           TextFormField(
             controller: _moistureController,
             enabled: !_isSaving,
-            keyboardType: const TextInputType.numberWithOptions(
-              decimal: true,
-            ),
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
             decoration: const InputDecoration(
               labelText: 'Vlažnost tla (%) *',
               hintText: 'npr. 25',
@@ -228,12 +218,10 @@ class _SoilFormScreenState extends State<SoilFormScreen> {
             onPressed: _isSaving ? null : _save,
             icon: _isSaving
                 ? const SizedBox(
-              width: 18,
-              height: 18,
-              child: CircularProgressIndicator(
-                strokeWidth: 2,
-              ),
-            )
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
                 : const Icon(Icons.save_outlined),
             label: Text(
               _isSaving
@@ -253,50 +241,44 @@ class _SoilFormScreenState extends State<SoilFormScreen> {
     final plotsStream = _plotsStream;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Podaci o tlu'),
-      ),
+      appBar: AppBar(title: const Text('Podaci o tlu')),
       body: plotsStream == null
-          ? const Center(
-        child: Text('Korisnik nije prijavljen.'),
-      )
+          ? const Center(child: Text('Korisnik nije prijavljen.'))
           : StreamBuilder<List<Plot>>(
-        stream: plotsStream,
-        builder: (context, snapshot) {
-          if (snapshot.hasError) {
-            return Center(
-              child: Text(
-                'Greška prilikom učitavanja parcela: '
-                    '${snapshot.error}',
-              ),
-            );
-          }
+              stream: plotsStream,
+              builder: (context, snapshot) {
+                if (snapshot.hasError) {
+                  return Center(
+                    child: Text(
+                      'Greška prilikom učitavanja parcela: '
+                      '${snapshot.error}',
+                    ),
+                  );
+                }
 
-          if (!snapshot.hasData) {
-            return const Center(
-              child: CircularProgressIndicator(),
-            );
-          }
+                if (!snapshot.hasData) {
+                  return const AppLoading();
+                }
 
-          final plots = snapshot.data!;
+                final plots = snapshot.data!;
 
-          if (plots.isEmpty) {
-            return const Center(
-              child: Padding(
-                padding: EdgeInsets.all(24),
-                child: Text(
-                  'Nemate dodanih parcela. '
-                      'Prvo dodajte parcelu u '
-                      'izborniku Moje parcele.',
-                  textAlign: TextAlign.center,
-                ),
-              ),
-            );
-          }
+                if (plots.isEmpty) {
+                  return const Center(
+                    child: Padding(
+                      padding: EdgeInsets.all(24),
+                      child: Text(
+                        'Nemate dodanih parcela. '
+                        'Prvo dodajte parcelu u '
+                        'izborniku Moje parcele.',
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                  );
+                }
 
-          return _buildForm(plots);
-        },
-      ),
+                return _buildForm(plots);
+              },
+            ),
     );
   }
 }
