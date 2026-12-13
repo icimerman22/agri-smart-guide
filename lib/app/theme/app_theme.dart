@@ -1,26 +1,34 @@
 import 'package:flutter/material.dart';
 
+abstract final class AppSpace {
+  static const xs = 4.0, sm = 8.0, md = 12.0, lg = 16.0, xl = 24.0, xxl = 32.0;
+  static const page = EdgeInsets.all(lg);
+  static const list = EdgeInsets.fromLTRB(lg, sm, lg, 96);
+  static const tile = EdgeInsets.symmetric(horizontal: lg, vertical: 6);
+}
+
 class AppTheme {
   static ThemeData get light {
-    final colors = ColorScheme.fromSeed(
-      seedColor: const Color(0xFF1B7A2C),
-      brightness: Brightness.light,
-    ).copyWith(
-      primary: const Color(0xFF1B7A2C),
-      onPrimary: Colors.white,
-      secondary: const Color(0xFF14532D),
-      onSecondary: Colors.white,
-      secondaryContainer: const Color(0xFFF3F3EE),
-      onSecondaryContainer: const Color(0xFF14532D),
-      surface: Colors.white,
-      onSurface: const Color(0xFF1C1C1C),
-      onSurfaceVariant: const Color(0xFF616161),
-      surfaceContainerLow: const Color(0xFFF3F3EE),
-      outline: const Color(0xFFDADDD7),
-      outlineVariant: const Color(0xFFE8EAE5),
-      error: const Color(0xFFB3261E),
-      onError: Colors.white,
-    );
+    final colors =
+        ColorScheme.fromSeed(
+          seedColor: const Color(0xFF1B7A2C),
+          brightness: Brightness.light,
+        ).copyWith(
+          primary: const Color(0xFF1B7A2C),
+          onPrimary: Colors.white,
+          secondary: const Color(0xFF14532D),
+          onSecondary: Colors.white,
+          secondaryContainer: const Color(0xFFF3F3EE),
+          onSecondaryContainer: const Color(0xFF14532D),
+          surface: Colors.white,
+          onSurface: const Color(0xFF1C1C1C),
+          onSurfaceVariant: const Color(0xFF616161),
+          surfaceContainerLow: const Color(0xFFF3F3EE),
+          outline: const Color(0xFFDADDD7),
+          outlineVariant: const Color(0xFFE8EAE5),
+          error: const Color(0xFFB3261E),
+          onError: Colors.white,
+        );
     final base = ThemeData(useMaterial3: true, colorScheme: colors);
     final textTheme = base.textTheme
         .apply(bodyColor: colors.onSurface, displayColor: colors.secondary)
@@ -48,7 +56,30 @@ class AppTheme {
     );
 
     return base.copyWith(
-      scaffoldBackgroundColor: colors.surface,
+      scaffoldBackgroundColor: const Color(0xfff6f8f5),
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: colors.surface,
+        indicatorColor: colors.primaryContainer,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        labelTextStyle: WidgetStateProperty.resolveWith(
+          (states) => textTheme.labelSmall?.copyWith(
+            color: states.contains(WidgetState.selected)
+                ? colors.secondary
+                : colors.onSurfaceVariant,
+            fontWeight: states.contains(WidgetState.selected)
+                ? FontWeight.bold
+                : FontWeight.w500,
+          ),
+        ),
+      ),
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        backgroundColor: colors.primary,
+        foregroundColor: colors.onPrimary,
+        elevation: 2,
+      ),
+      dividerTheme: DividerThemeData(color: colors.outlineVariant, space: 1),
+
       textTheme: textTheme,
       appBarTheme: AppBarTheme(
         backgroundColor: colors.surface,
@@ -86,7 +117,10 @@ class AppTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: colors.surface,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 14,
+        ),
         border: inputBorder,
         enabledBorder: inputBorder,
         disabledBorder: inputBorder.copyWith(
@@ -106,7 +140,7 @@ class AppTheme {
         color: colors.surface,
         elevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppSpace.lg),
           side: BorderSide(color: colors.outlineVariant),
         ),
       ),
