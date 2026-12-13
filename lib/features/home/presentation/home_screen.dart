@@ -1,3 +1,8 @@
+import '../../../shared/models/planting.dart';
+import '../../../shared/models/user_profile.dart';
+import '../../profile/domain/farm_location.dart';
+import '../../../shared/models/crop.dart';
+import '../../plantings/domain/planting_stage.dart';
 import 'package:flutter/material.dart';
 import '../../../app/app_dependencies.dart';
 import '../../../app/routes.dart';
@@ -47,7 +52,15 @@ class _HomeScreenState extends State<HomeScreen> {
   });
   void open(Widget page) =>
       Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
-  void profile() => Navigator.pushNamed(context, AppRoutes.profile);
+  late Future<UserProfile> account = d.profileRepository.loadProfile(uid);
+  Future<void> accountPage(String route) async {
+    await Navigator.pushNamed(context, route);
+    if (mounted && authService.currentUser?.uid == uid) {
+      setState(() => account = d.profileRepository.loadProfile(uid));
+    }
+  }
+
+  void profile() => accountPage(AppRoutes.profile);
   Future<void> newNote() async {
     final options = NoteLinkOptions(
       ownerId: uid,
@@ -161,7 +174,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget more() => Scaffold(
-    appBar: AppBar(title: const Text('Više')),
+    appBar: const AppTopBar(title: 'Više'),
     body: ListView(
       padding: AppSpace.list,
       children: [
@@ -210,7 +223,7 @@ class _HomeScreenState extends State<HomeScreen> {
               AppMenuTile(
                 Icons.settings_outlined,
                 'Postavke',
-                onTap: () => Navigator.pushNamed(context, AppRoutes.settings),
+                onTap: () => accountPage(AppRoutes.settings),
               ),
               AppMenuTile(
                 Icons.logout,
@@ -244,6 +257,18 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     if (authService.currentUser == null) return const SizedBox.shrink();
+    return FutureBuilder<UserProfile>(
+      future: account,
+      builder: (context, user) => _tabs(user),
+    );
+  }
+
+  Widget _tabs(AsyncSnapshot<UserProfile> user) {
+    final name = user.data?.firstName.trim() ?? '';
+    final last = user.data?.lastName.trim() ?? '';
+    final locationSetting = FarmLocation.fromMap(
+      user.data?.primaryLocation ?? {},
+    );
     return StreamBuilder<List<Plot>>(
       stream: plots,
       builder: (context, snapshot) {
@@ -252,10 +277,13 @@ class _HomeScreenState extends State<HomeScreen> {
             available.where((p) => p.id == selectedId).firstOrNull ??
             available.firstOrNull;
         final location = (
-          current?.coordinates.latitude ?? 45.815,
-          current?.coordinates.longitude ?? 15.981,
+          current?.coordinates.latitude ?? locationSetting?.latitude ?? 45.815,
+          current?.coordinates.longitude ??
+              locationSetting?.longitude ??
+              15.981,
         );
         if (snapshot.connectionState != ConnectionState.waiting &&
+            (current != null || user.connectionState == ConnectionState.done) &&
             coordinates != location) {
           coordinates = location;
           forecast = d.weatherRepository.getForecast(
@@ -268,18 +296,27 @@ class _HomeScreenState extends State<HomeScreen> {
         });
         Widget tab(int i) => switch (i) {
           0 => Scaffold(
-            appBar: AppBar(
+            appBar: AppTopBar(
               leading: Icon(
                 Icons.eco_rounded,
                 color: Theme.of(context).colorScheme.primary,
               ),
-              titleSpacing: 0,
-              title: const Text('Agri Smart Guide'),
+              title: 'Agri Smart Guide',
               actions: [
                 IconButton(
                   key: ProfileKeys.openProfile,
                   tooltip: 'Profil',
-                  icon: const Icon(Icons.account_circle_outlined),
+                  icon: name.isEmpty
+                      ? const Icon(Icons.account_circle_outlined)
+                      : CircleAvatar(
+                          radius: 16,
+                          child: Text(
+                            (name.characters.first +
+                                    (last.isEmpty ? '' : last.characters.first))
+                                .toUpperCase(),
+                            style: Theme.of(context).textTheme.labelMedium,
+                          ),
+                        ),
                   onPressed: profile,
                 ),
                 IconButton(
@@ -291,10 +328,14 @@ class _HomeScreenState extends State<HomeScreen> {
               ],
             ),
             body: Dashboard(
+              name: name,
               dependencies: d,
               uid: uid,
               forecast: forecast,
-              location: current?.name ?? 'Zagreb · zadana lokacija',
+              location:
+                  current?.name ??
+                  locationSetting?.name ??
+                  'Zagreb · zadana lokacija',
               onWeather: () => select(3),
               onRefresh: refresh,
               onToday: () {
@@ -311,11 +352,11 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
           ),
-          1 => PlotListScreen(
-            authService: authService,
-            plotRepository: d.plotRepository,
-            soilRepository: d.soilRepository,
-            plotActions: plotActions,
+          1 => _PlotsTab(
+            dependencies: d,
+            uid: uid,
+            snapshot: snapshot,
+            actions: plotActions,
           ),
           2 => tasks(),
           3 =>
@@ -326,6 +367,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     initialPlot: current,
                     availablePlots: available,
                     sharedForecast: forecast,
+                    fallbackLocation: locationSetting?.name,
                     onRefresh: refresh,
                     onSelect: (p) => setState(() => selectedId = p.id),
                   ),
@@ -383,6 +425,61 @@ class _HomeScreenState extends State<HomeScreen> {
               ],
             ),
           ),
+        );
+      },
+    );
+  }
+}
+
+class _PlotsTab extends StatefulWidget {
+  const _PlotsTab({
+    required this.dependencies,
+    required this.uid,
+    required this.snapshot,
+    required this.actions,
+  });
+  final AppDependencies dependencies;
+  final String uid;
+  final AsyncSnapshot<List<Plot>> snapshot;
+  final Widget Function(Plot) actions;
+  @override
+  State<_PlotsTab> createState() => _PlotsTabState();
+}
+
+class _PlotsTabState extends State<_PlotsTab> {
+  late final plantings = widget.dependencies.plantingRepository.watchPlantings(
+    widget.uid,
+  );
+  late final catalog = widget.dependencies.cropDataSource.loadCrops();
+  @override
+  Widget build(BuildContext context) {
+    final d = widget.dependencies;
+    return FutureBuilder<List<Crop>>(
+      future: catalog,
+      builder: (context, crops) {
+        final names = {
+          for (final crop in crops.data ?? const <Crop>[]) crop.id: crop.name,
+        };
+        return StreamBuilder(
+          stream: plantings,
+          builder: (context, state) {
+            final labels = <String, String>{};
+            for (final planting in state.data ?? const <Planting>[]) {
+              final name = names[planting.cropId];
+              if (name != null) {
+                labels[planting.id] =
+                    '$name · ${PlantingStage.labelOf(planting.stage)}';
+              }
+            }
+            return PlotListScreen(
+              authService: d.authService,
+              plotRepository: d.plotRepository,
+              soilRepository: d.soilRepository,
+              plotActions: widget.actions,
+              plotSnapshot: widget.snapshot,
+              cropLabels: labels,
+            );
+          },
         );
       },
     );

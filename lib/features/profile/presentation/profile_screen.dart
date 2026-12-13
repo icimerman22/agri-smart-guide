@@ -1,9 +1,9 @@
+import '../../../shared/widgets/app_components.dart';
 import 'package:flutter/material.dart';
 
 import '../../../app/routes.dart';
 import '../../../shared/models/user_profile.dart';
 import '../../../shared/widgets/app_button.dart';
-import '../../../shared/widgets/app_card.dart';
 import '../../../shared/widgets/app_text_field.dart';
 import '../../auth/domain/auth_service.dart';
 import '../domain/profile_repository.dart';
@@ -128,8 +128,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Profil'),
+      appBar: AppTopBar(
+        title: 'Profil',
         actions: [
           IconButton(
             key: ProfileKeys.openSettings,
@@ -154,7 +154,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (errorMessage != null) {
       return Center(
         child: Padding(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.all(AppSpace.xl),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -163,7 +163,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 key: ProfileKeys.error,
                 textAlign: TextAlign.center,
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpace.lg),
               if (widget.authService.currentUser != null)
                 AppButton(
                   key: ProfileKeys.retry,
@@ -182,14 +182,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final textTheme = Theme.of(context).textTheme;
 
     return ListView(
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.all(AppSpace.xl),
       children: [
         AppCard(
           key: ProfileKeys.header,
           child: Row(
             children: [
               const CircleAvatar(radius: 28, child: Icon(Icons.person)),
-              const SizedBox(width: 16),
+              const SizedBox(width: AppSpace.lg),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -205,14 +205,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ],
           ),
         ),
-        const SizedBox(height: 24),
+        const SizedBox(height: AppSpace.xl),
         Form(
           key: _formKey,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text('Osobni podaci', style: textTheme.titleMedium),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpace.md),
               AppTextField(
                 key: ProfileKeys.firstName,
                 labelText: 'Ime',
@@ -220,7 +220,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 validator: ProfileValidators.firstName,
                 enabled: !_isSaving,
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpace.md),
               AppTextField(
                 key: ProfileKeys.lastName,
                 labelText: 'Prezime',
@@ -228,14 +228,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 validator: ProfileValidators.lastName,
                 enabled: !_isSaving,
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpace.md),
               AppTextField(
                 key: ProfileKeys.email,
                 labelText: 'E-mail (nije moguće mijenjati)',
                 controller: _emailController,
                 enabled: false,
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpace.md),
               AppTextField(
                 key: ProfileKeys.farmName,
                 labelText: 'Naziv gospodarstva (OPG)',
@@ -243,7 +243,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 validator: ProfileValidators.farmName,
                 enabled: !_isSaving,
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: AppSpace.section),
               AppButton(
                 key: ProfileKeys.save,
                 text: _isSaving ? 'Spremanje...' : 'Spremi promjene',
@@ -252,7 +252,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ],
           ),
         ),
-        const SizedBox(height: 32),
+        const SizedBox(height: AppSpace.xxl),
         ChangePasswordSection(authService: widget.authService),
       ],
     );

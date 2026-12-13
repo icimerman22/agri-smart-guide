@@ -1,3 +1,6 @@
+import '../../../shared/widgets/app_button.dart';
+import '../../../shared/widgets/app_text_field.dart';
+import '../../../shared/widgets/app_components.dart';
 import 'package:flutter/material.dart';
 import '../../../app/routes.dart';
 import '../domain/auth_error_messages.dart';
@@ -65,60 +68,45 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Agri Smart Guide - Prijava')),
+      appBar: const AppTopBar(title: 'Agri Smart Guide - Prijava'),
       body: Padding(
-        padding: const EdgeInsets.all(16.0),
+        padding: AppSpace.page,
         child: Center(
           child: SingleChildScrollView(
             child: Form(
               key: _formKey,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Text(
+                  Text(
                     'Dobrodošli!',
-                    style: TextStyle(fontSize: 32, fontWeight: FontWeight.bold),
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.headlineMedium,
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: AppSpace.xl),
 
                   if (_errorMessage != null) ...[
-                    Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: Colors.red.shade50,
-                        border: Border.all(color: Colors.red.shade200),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text(
-                        _errorMessage!,
-                        style: TextStyle(color: Colors.red.shade800),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
+                    FormErrorMessage(_errorMessage!),
+                    const SizedBox(height: AppSpace.lg),
                   ],
 
-                  TextFormField(
+                  AppTextField(
                     key: AuthKeys.loginEmail,
                     controller: _emailController,
                     keyboardType: TextInputType.emailAddress,
-                    decoration: const InputDecoration(
-                      labelText: 'E-mail adresa',
-                      border: OutlineInputBorder(),
-                      prefixIcon: Icon(Icons.email),
-                    ),
+                    labelText: 'E-mail adresa',
+                    icon: Icons.email,
                     validator: AuthValidators.email,
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: AppSpace.lg),
 
-                  TextFormField(
+                  AppTextField(
                     key: AuthKeys.loginPassword,
                     controller: _passwordController,
                     obscureText: true,
-                    decoration: const InputDecoration(
-                      labelText: 'Lozinka',
-                      border: OutlineInputBorder(),
-                      prefixIcon: Icon(Icons.lock),
-                    ),
+                    labelText: 'Lozinka',
+                    icon: Icons.lock,
                     validator: (value) {
                       if (value == null || value.trim().isEmpty) {
                         return 'Molimo unesite lozinku.';
@@ -129,23 +117,15 @@ class _LoginScreenState extends State<LoginScreen> {
                       return null;
                     },
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: AppSpace.xl),
 
-                  SizedBox(
-                    width: double.infinity,
-                    height: 50,
-                    child: ElevatedButton(
-                      key: AuthKeys.loginSubmit,
-                      onPressed: _isLoading ? null : _handleLogin,
-                      child: _isLoading
-                          ? const CircularProgressIndicator(color: Colors.white)
-                          : const Text(
-                              'Prijavi se',
-                              style: TextStyle(fontSize: 16),
-                            ),
-                    ),
+                  AppButton(
+                    key: AuthKeys.loginSubmit,
+                    text: 'Prijavi se',
+                    loading: _isLoading,
+                    onPressed: _isLoading ? null : _handleLogin,
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: AppSpace.lg),
 
                   TextButton(
                     key: AuthKeys.goToRegister,

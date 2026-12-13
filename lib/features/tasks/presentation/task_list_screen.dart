@@ -1,3 +1,4 @@
+import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_components.dart';
 import 'package:flutter/material.dart';
 
@@ -109,7 +110,10 @@ class _TaskListScreenState extends State<TaskListScreen> {
     }
 
     return ListView.builder(
-      padding: const EdgeInsets.symmetric(vertical: 8),
+      padding: const EdgeInsets.only(
+        top: AppSpace.sm,
+        bottom: AppSpace.listBottom,
+      ),
       itemCount: items.length,
       itemBuilder: (context, index) {
         final task = items[index];
@@ -153,7 +157,10 @@ class _TaskListScreenState extends State<TaskListScreen> {
             isThreeLine: task.description.isNotEmpty,
             onTap: isSaving ? null : () => _openForm(task: task),
             trailing: IconButton(
-              icon: const Icon(Icons.delete_outline),
+              icon: Icon(
+                Icons.delete_outline,
+                color: Theme.of(context).colorScheme.error,
+              ),
               tooltip: 'Obriši zadatak',
               onPressed: isSaving ? null : () => _confirmDelete(task),
             ),
@@ -172,8 +179,8 @@ class _TaskListScreenState extends State<TaskListScreen> {
     }
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Moji zadaci'),
+      appBar: AppTopBar(
+        title: 'Moji zadaci',
         actions: [
           Tooltip(
             message: 'Kalendar aktivnosti',
@@ -206,11 +213,12 @@ class _TaskListScreenState extends State<TaskListScreen> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   const Text('Učitavanje zadataka nije uspjelo.'),
-                  OutlinedButton(
+                  AppButton(
+                    variant: AppButtonVariant.secondary,
                     onPressed: () => setState(() {
                       _tasks = widget.repository.watchTasks(widget.ownerId);
                     }),
-                    child: const Text('Pokušaj ponovno'),
+                    text: 'Pokušaj ponovno',
                   ),
                 ],
               ),

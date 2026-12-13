@@ -1,3 +1,4 @@
+import '../../../shared/widgets/app_components.dart';
 import 'package:flutter/material.dart';
 
 import '../../../app/routes.dart';
@@ -160,7 +161,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Postavke')),
+      appBar: const AppTopBar(title: 'Postavke'),
       body: SafeArea(child: _buildBody(context)),
     );
   }
@@ -176,7 +177,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (errorMessage != null) {
       return Center(
         child: Padding(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.all(AppSpace.xl),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -185,7 +186,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 key: SettingsKeys.error,
                 textAlign: TextAlign.center,
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpace.lg),
               if (widget.authService.currentUser != null)
                 AppButton(
                   key: SettingsKeys.retry,
@@ -193,7 +194,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   variant: AppButtonVariant.secondary,
                   onPressed: _loadProfile,
                 ),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpace.md),
               // Logout must not depend on the profile loading successfully.
               _buildLogoutButton(),
             ],
@@ -209,40 +210,45 @@ class _SettingsScreenState extends State<SettingsScreen> {
         : SettingsDefaults.unitSystem;
 
     return ListView(
-      padding: const EdgeInsets.symmetric(vertical: 16),
+      padding: AppSpace.page,
       children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
-          child: Text('Obavijesti', style: textTheme.titleMedium),
-        ),
-        for (final entry in notificationTypes.entries)
-          SwitchListTile(
-            key: SettingsKeys.notification(entry.key),
-            contentPadding: const EdgeInsets.symmetric(horizontal: 24),
-            title: Text(entry.value),
-            value: SettingsDefaults.isNotificationEnabled(
-              profile.notificationSettings,
-              entry.key,
-            ),
-            onChanged: _isSaving
-                ? null
-                : (enabled) => _setNotification(entry.key, enabled),
+        const SectionHeading('Obavijesti'),
+        AppCard(
+          padding: EdgeInsets.zero,
+          child: Column(
+            children: [
+              for (final entry in notificationTypes.entries)
+                SwitchListTile(
+                  key: SettingsKeys.notification(entry.key),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: AppSpace.lg,
+                  ),
+                  title: Text(entry.value),
+                  value: SettingsDefaults.isNotificationEnabled(
+                    profile.notificationSettings,
+                    entry.key,
+                  ),
+                  onChanged: _isSaving
+                      ? null
+                      : (enabled) => _setNotification(entry.key, enabled),
+                ),
+            ],
           ),
-        const Divider(height: 32),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
+        ),
+        const SizedBox(height: AppSpace.lg),
+        AppCard(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text('Općenito', style: textTheme.titleMedium),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpace.md),
               LocationPicker(
                 value: FarmLocation.fromMap(profile.primaryLocation),
                 enabled: !_isSaving,
                 onChanged: (location) =>
                     _save(profile.copyWith(primaryLocation: location.toMap())),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpace.lg),
               InputDecorator(
                 decoration: const InputDecoration(
                   labelText: 'Mjerne jedinice',
@@ -276,7 +282,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ),
         const Divider(height: 32),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpace.xl),
           child: _buildLogoutButton(),
         ),
       ],

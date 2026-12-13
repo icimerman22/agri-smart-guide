@@ -1,3 +1,4 @@
+import '../../../shared/widgets/app_components.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_text_field.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -127,9 +128,9 @@ class _PlotFormScreenState extends State<PlotFormScreen> {
     final isEditing = widget.plotToEdit != null;
 
     return Scaffold(
-      appBar: AppBar(title: Text(isEditing ? 'Uredi parcelu' : 'Nova parcela')),
+      appBar: AppTopBar(title: isEditing ? 'Uredi parcelu' : 'Nova parcela'),
       body: Padding(
-        padding: const EdgeInsets.all(16.0),
+        padding: AppSpace.page,
         child: Form(
           key: _formKey,
           child: ListView(
@@ -141,14 +142,14 @@ class _PlotFormScreenState extends State<PlotFormScreen> {
                     ? 'Unesite naziv parcele'
                     : null,
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpace.md),
               AppTextField(
                 controller: _locationNameController,
                 labelText: 'Naziv lokacije / adresa *',
                 validator: (value) =>
                     value == null || value.isEmpty ? 'Unesite lokaciju' : null,
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpace.md),
               AppTextField(
                 controller: _areaHaController,
                 keyboardType: const TextInputType.numberWithOptions(
@@ -157,17 +158,16 @@ class _PlotFormScreenState extends State<PlotFormScreen> {
                 labelText: 'Površina (u hektarima - ha) *',
                 validator: (value) {
                   if (value == null || value.isEmpty) return 'Unesite površinu';
-                  if (double.tryParse(value) == null)
+                  if (double.tryParse(value) == null) {
                     return 'Unesite valjani broj';
+                  }
                   return null;
                 },
               ),
-              const SizedBox(height: 12),
-              TextFormField(
+              const SizedBox(height: AppSpace.md),
+              AppTextField(
                 controller: _soilTypeController,
-                decoration: const InputDecoration(
-                  labelText: 'Tip tla (npr. glinasto, pjeskovito) *',
-                ),
+                labelText: 'Tip tla (npr. glinasto, pjeskovito) *',
                 validator: (value) {
                   final trimmed = value?.trim() ?? '';
                   if (trimmed.isEmpty) return 'Unesite tip tla';
@@ -183,7 +183,7 @@ class _PlotFormScreenState extends State<PlotFormScreen> {
                   return null;
                 },
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpace.md),
               Row(
                 children: [
                   Expanded(
@@ -195,7 +195,7 @@ class _PlotFormScreenState extends State<PlotFormScreen> {
                       labelText: 'Geografska širina (Lat)',
                     ),
                   ),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: AppSpace.md),
                   Expanded(
                     child: AppTextField(
                       controller: _lngController,
@@ -207,7 +207,7 @@ class _PlotFormScreenState extends State<PlotFormScreen> {
                   ),
                 ],
               ),
-              const SizedBox(height: 32),
+              const SizedBox(height: AppSpace.xxl),
               AppButton(
                 onPressed: _isLoading ? null : _savePlot,
                 text: _isLoading

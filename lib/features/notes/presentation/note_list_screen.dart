@@ -1,3 +1,4 @@
+import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_components.dart';
 import '../../crops/domain/crop_catalog_data_source.dart';
 import 'package:flutter/material.dart';
@@ -99,7 +100,10 @@ class _NoteListScreenState extends State<NoteListScreen> {
     return ListenableBuilder(
       listenable: _linkOptions,
       builder: (context, _) => ListView.builder(
-        padding: const EdgeInsets.symmetric(vertical: 8),
+        padding: const EdgeInsets.only(
+          top: AppSpace.sm,
+          bottom: AppSpace.listBottom,
+        ),
         itemCount: notes.length,
         itemBuilder: (context, index) {
           final note = notes[index];
@@ -142,7 +146,7 @@ class _NoteListScreenState extends State<NoteListScreen> {
     }
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Bilješke')),
+      appBar: const AppTopBar(title: 'Bilješke'),
       body: StreamBuilder<List<Note>>(
         stream: _notes,
         builder: (context, snapshot) {
@@ -156,11 +160,12 @@ class _NoteListScreenState extends State<NoteListScreen> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   const Text('Učitavanje bilješki nije uspjelo.'),
-                  OutlinedButton(
+                  AppButton(
+                    variant: AppButtonVariant.secondary,
                     onPressed: () => setState(() {
                       _notes = widget.noteRepository.watchNotes(widget.ownerId);
                     }),
-                    child: const Text('Pokušaj ponovno'),
+                    text: 'Pokušaj ponovno',
                   ),
                 ],
               ),

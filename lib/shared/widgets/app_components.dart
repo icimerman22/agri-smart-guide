@@ -3,6 +3,49 @@ import '../../app/theme/app_theme.dart';
 export '../../app/theme/app_theme.dart' show AppSpace;
 export 'app_card.dart';
 
+class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
+  const AppTopBar({super.key, required this.title, this.leading, this.actions});
+  final String title;
+  final Widget? leading;
+  final List<Widget>? actions;
+
+  @override
+  Size get preferredSize => const Size.fromHeight(kToolbarHeight);
+
+  @override
+  Widget build(BuildContext context) => AppBar(
+    leading: leading,
+    titleSpacing: leading == null ? null : 0,
+    title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
+    actions: actions,
+  );
+}
+
+class FormErrorMessage extends StatelessWidget {
+  const FormErrorMessage(this.message, {super.key});
+  final String message;
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Semantics(
+      liveRegion: true,
+      child: Container(
+        padding: const EdgeInsets.all(AppSpace.md),
+        decoration: BoxDecoration(
+          color: theme.colorScheme.errorContainer,
+          borderRadius: BorderRadius.circular(AppSpace.md),
+        ),
+        child: Text(
+          message,
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: theme.colorScheme.onErrorContainer,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class SectionHeading extends StatelessWidget {
   const SectionHeading(this.title, {super.key, this.action});
   final String title;
@@ -141,3 +184,29 @@ Future<bool> confirmDeletion(
       ),
     ) ??
     false;
+
+class RecommendationBadge extends StatelessWidget {
+  const RecommendationBadge({
+    super.key,
+    required this.label,
+    required this.color,
+  });
+  final String label;
+  final Color color;
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(
+      horizontal: AppSpace.sm,
+      vertical: AppSpace.xs,
+    ),
+    decoration: BoxDecoration(
+      color: color.withValues(alpha: .1),
+      borderRadius: BorderRadius.circular(AppSpace.md),
+      border: Border.all(color: color.withValues(alpha: .4)),
+    ),
+    child: Text(
+      label,
+      style: Theme.of(context).textTheme.labelMedium?.copyWith(color: color),
+    ),
+  );
+}

@@ -11,6 +11,7 @@ class Dashboard extends StatefulWidget {
     super.key,
     required this.dependencies,
     required this.uid,
+    required this.name,
     required this.forecast,
     required this.location,
     required this.onWeather,
@@ -21,7 +22,7 @@ class Dashboard extends StatefulWidget {
     required this.onNote,
   });
   final AppDependencies dependencies;
-  final String uid, location;
+  final String uid, location, name;
   final Future<WeatherForecast>? forecast;
   final VoidCallback onWeather, onRefresh, onToday, onPlot, onTask, onNote;
   @override
@@ -29,9 +30,6 @@ class Dashboard extends StatefulWidget {
 }
 
 class _DashboardState extends State<Dashboard> {
-  late final profile = widget.dependencies.profileRepository.loadProfile(
-    widget.uid,
-  );
   late var tasks = widget.dependencies.taskRepository.watchTasks(widget.uid);
   final saving = <String>{};
 
@@ -82,17 +80,11 @@ class _DashboardState extends State<Dashboard> {
           '${days[now.weekday - 1]}, ${now.day}. ${now.month}. ${now.year}.',
           style: theme.textTheme.bodyMedium,
         ),
-        FutureBuilder(
-          future: profile,
-          builder: (context, snapshot) {
-            final name = snapshot.data?.firstName.trim() ?? '';
-            return Text(
-              name.isEmpty ? '$greeting!' : '$greeting, $name!',
-              style: theme.textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
-            );
-          },
+        Text(
+          widget.name.isEmpty ? '$greeting!' : '$greeting, ${widget.name}!',
+          style: theme.textTheme.headlineSmall?.copyWith(
+            fontWeight: FontWeight.bold,
+          ),
         ),
         const SizedBox(height: AppSpace.lg),
         FutureBuilder<WeatherForecast>(
@@ -257,10 +249,16 @@ class _WeatherCard extends StatelessWidget {
         ?.recommendations
         .firstOrNull;
     final metrics = [
+      if (current.humidity != null)
+        (Icons.water_drop_outlined, 'Vlaga', '${current.humidity} %'),
       if (current.windSpeed != null)
-        'Vjetar ${current.windSpeed!.round()} km/h',
+        (Icons.air, 'Vjetar', '${current.windSpeed!.round()} km/h'),
       if (day?.precipitationSum != null)
-        'Oborine danas ${day!.precipitationSum} mm',
+        (
+          Icons.umbrella_outlined,
+          'Oborine danas',
+          '${day!.precipitationSum.toString().replaceAll('.', ',')} mm',
+        ),
     ];
     return Material(
       color: colors.secondary,
@@ -309,7 +307,24 @@ class _WeatherCard extends StatelessWidget {
                   if (metrics.isNotEmpty)
                     Padding(
                       padding: const EdgeInsets.only(top: AppSpace.sm),
-                      child: Text(metrics.join('   ·   ')),
+                      child: Wrap(
+                        spacing: AppSpace.lg,
+                        runSpacing: AppSpace.sm,
+                        children: [
+                          for (final metric in metrics)
+                            Semantics(
+                              label: metric.$2,
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(metric.$1, size: 18),
+                                  const SizedBox(width: AppSpace.xs),
+                                  Text(metric.$3),
+                                ],
+                              ),
+                            ),
+                        ],
+                      ),
                     ),
                   if (advice != null) ...[
                     const SizedBox(height: AppSpace.md),

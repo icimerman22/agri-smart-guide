@@ -108,23 +108,23 @@ class _NoteDetailScreenState extends State<NoteDetailScreen> {
         final parcel = widget.linkOptions.parcelLabel(note.parcelId);
         final crop = widget.linkOptions.cropLabel(note.cropId);
         return ListView(
-          padding: const EdgeInsets.all(16),
+          padding: AppSpace.page,
           children: [
             Text(
               note.title,
               key: NoteKeys.detailTitle,
               style: textTheme.headlineSmall,
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpace.sm),
             Text(
               'Ažurirano: ${formatShortDate(note.updatedAt.toDate())}',
               style: textTheme.bodySmall,
             ),
             if (parcel != null || crop != null) ...[
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpace.md),
               Wrap(
-                spacing: 8,
-                runSpacing: 8,
+                spacing: AppSpace.sm,
+                runSpacing: AppSpace.sm,
                 children: [
                   if (parcel != null)
                     Chip(
@@ -170,8 +170,8 @@ class _NoteDetailScreenState extends State<NoteDetailScreen> {
         }
 
         return Scaffold(
-          appBar: AppBar(
-            title: const Text('Bilješka'),
+          appBar: AppTopBar(
+            title: 'Bilješka',
             actions: [
               if (note != null && !snapshot.hasError) ...[
                 IconButton(

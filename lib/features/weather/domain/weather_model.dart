@@ -2,17 +2,20 @@ class CurrentWeather {
   final double temperature;
   final int weatherCode;
   final double? windSpeed;
+  final int? humidity;
 
   const CurrentWeather({
     required this.temperature,
     required this.weatherCode,
     this.windSpeed,
+    this.humidity,
   });
 
   factory CurrentWeather.fromJson(Map<String, dynamic> json) {
     return CurrentWeather(
       temperature: (json['temperature_2m'] as num).toDouble(),
       weatherCode: (json['weather_code'] as num).toInt(),
+      humidity: (json['relative_humidity_2m'] as num?)?.round(),
       windSpeed: json['wind_speed_10m'] != null
           ? (json['wind_speed_10m'] as num).toDouble()
           : null,
@@ -90,8 +93,10 @@ class WeatherForecast {
           maxTemperature: maxTemps[i].toDouble(),
           minTemperature: minTemps[i].toDouble(),
           precipitationSum: _optionalDouble(precipitationSums, i),
-          precipitationProbability:
-              _optionalDouble(precipitationProbabilities, i)?.round(),
+          precipitationProbability: _optionalDouble(
+            precipitationProbabilities,
+            i,
+          )?.round(),
           maxWindSpeed: _optionalDouble(maxWindSpeeds, i),
         ),
       );

@@ -1,3 +1,5 @@
+import '../../../shared/widgets/app_button.dart';
+import '../../../shared/widgets/app_text_field.dart';
 import '../../../shared/widgets/app_components.dart';
 import 'package:flutter/material.dart';
 
@@ -42,25 +44,20 @@ class _CropCatalogScreenState extends State<CropCatalogScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Katalog kultura')),
+      appBar: const AppTopBar(title: 'Katalog kultura'),
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.all(16),
-            child: TextField(
+            padding: AppSpace.page,
+            child: AppTextField(
               onChanged: (value) {
                 setState(() {
                   _searchQuery = value.trim().toLowerCase();
                 });
               },
-              decoration: InputDecoration(
-                labelText: 'Pretraži kulture',
-                hintText: 'Npr. rajčica, paprika...',
-                prefixIcon: const Icon(Icons.search),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
+              labelText: 'Pretraži kulture',
+              hintText: 'Npr. rajčica, paprika...',
+              icon: Icons.search,
             ),
           ),
 
@@ -69,27 +66,27 @@ class _CropCatalogScreenState extends State<CropCatalogScreen> {
               future: _cropsFuture,
               builder: (context, snapshot) {
                 if (snapshot.connectionState != ConnectionState.done) {
-                  return const Center(child: CircularProgressIndicator());
+                  return const AppLoading();
                 }
 
                 if (snapshot.hasError) {
                   return Center(
                     child: Padding(
-                      padding: const EdgeInsets.all(24),
+                      padding: const EdgeInsets.all(AppSpace.xl),
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           const Icon(Icons.error_outline, size: 48),
-                          const SizedBox(height: 12),
+                          const SizedBox(height: AppSpace.md),
                           const Text(
                             'Nije moguće učitati katalog kultura.',
                             textAlign: TextAlign.center,
                           ),
-                          const SizedBox(height: 12),
-                          ElevatedButton.icon(
+                          const SizedBox(height: AppSpace.md),
+                          AppButton(
                             onPressed: _retry,
-                            icon: const Icon(Icons.refresh),
-                            label: const Text('Pokušaj ponovno'),
+                            icon: Icons.refresh,
+                            text: 'Pokušaj ponovno',
                           ),
                         ],
                       ),
@@ -109,12 +106,12 @@ class _CropCatalogScreenState extends State<CropCatalogScreen> {
                 if (filteredCrops.isEmpty) {
                   return Center(
                     child: Padding(
-                      padding: const EdgeInsets.all(24),
+                      padding: const EdgeInsets.all(AppSpace.xl),
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           const Icon(Icons.search_off, size: 48),
-                          const SizedBox(height: 12),
+                          const SizedBox(height: AppSpace.md),
                           Text(
                             allCrops.isEmpty
                                 ? 'Nema dostupnih kultura.'
@@ -128,9 +125,15 @@ class _CropCatalogScreenState extends State<CropCatalogScreen> {
                 }
 
                 return ListView.separated(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpace.lg,
+                    0,
+                    AppSpace.lg,
+                    AppSpace.lg,
+                  ),
                   itemCount: filteredCrops.length,
-                  separatorBuilder: (_, _) => const SizedBox(height: 8),
+                  separatorBuilder: (_, _) =>
+                      const SizedBox(height: AppSpace.sm),
                   itemBuilder: (context, index) {
                     final crop = filteredCrops[index];
 
@@ -142,7 +145,7 @@ class _CropCatalogScreenState extends State<CropCatalogScreen> {
                       padding: EdgeInsets.zero,
 
                       child: ListTile(
-                        contentPadding: const EdgeInsets.all(12),
+                        contentPadding: const EdgeInsets.all(AppSpace.md),
                         leading: CircleAvatar(
                           radius: 26,
                           backgroundColor: Theme.of(
@@ -164,10 +167,10 @@ class _CropCatalogScreenState extends State<CropCatalogScreen> {
                         ),
                         title: Text(
                           crop.name,
-                          style: const TextStyle(fontWeight: FontWeight.bold),
+                          style: Theme.of(context).textTheme.titleMedium,
                         ),
                         subtitle: Padding(
-                          padding: const EdgeInsets.only(top: 4),
+                          padding: const EdgeInsets.only(top: AppSpace.xs),
                           child: Text(
                             'Sadnja: ${plantingPeriod == null || plantingPeriod.isEmpty ? 'Nije navedeno' : plantingPeriod}',
                             maxLines: 2,

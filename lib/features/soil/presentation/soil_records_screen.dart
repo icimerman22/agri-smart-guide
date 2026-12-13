@@ -1,3 +1,4 @@
+import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_components.dart';
 import 'package:flutter/material.dart';
 
@@ -86,21 +87,25 @@ class _SoilRecordsScreenState extends State<SoilRecordsScreen> {
     if (records.isEmpty) {
       return Center(
         child: Padding(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.all(AppSpace.xl),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.science_outlined, size: 64, color: Colors.grey),
-              const SizedBox(height: 16),
+              Icon(
+                Icons.science_outlined,
+                size: 52,
+                color: Theme.of(context).colorScheme.primary,
+              ),
+              const SizedBox(height: AppSpace.lg),
               const Text(
                 'Još nemate evidentiranih mjerenja tla.',
                 textAlign: TextAlign.center,
               ),
-              const SizedBox(height: 16),
-              FilledButton.icon(
+              const SizedBox(height: AppSpace.lg),
+              AppButton(
                 onPressed: () => _openForm(),
-                icon: const Icon(Icons.add),
-                label: const Text('Dodaj prvo mjerenje'),
+                icon: Icons.add,
+                text: 'Dodaj prvo mjerenje',
               ),
             ],
           ),
@@ -109,7 +114,7 @@ class _SoilRecordsScreenState extends State<SoilRecordsScreen> {
     }
 
     return ListView.builder(
-      padding: const EdgeInsets.symmetric(vertical: 8),
+      padding: const EdgeInsets.symmetric(vertical: AppSpace.sm),
       itemCount: records.length,
       itemBuilder: (context, index) {
         final record = records[index];
@@ -123,7 +128,7 @@ class _SoilRecordsScreenState extends State<SoilRecordsScreen> {
             leading: const CircleAvatar(child: Icon(Icons.water_drop_outlined)),
             title: Text(
               parcelName,
-              style: const TextStyle(fontWeight: FontWeight.bold),
+              style: Theme.of(context).textTheme.titleMedium,
             ),
             subtitle: Text(
               'pH: ${_formatNumber(record.ph)} • '
@@ -204,7 +209,7 @@ class _SoilRecordsScreenState extends State<SoilRecordsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Podaci o tlu')),
+      appBar: const AppTopBar(title: 'Podaci o tlu'),
       body: _buildBody(),
       floatingActionButton: FloatingActionButton(
         onPressed: () => _openForm(),

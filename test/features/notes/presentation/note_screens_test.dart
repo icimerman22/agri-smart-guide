@@ -57,8 +57,15 @@ DropdownButton<String?> _dropdown(WidgetTester tester, Key fieldKey) =>
       ),
     );
 
-String _fieldText(WidgetTester tester, Key fieldKey) =>
-    tester.widget<TextFormField>(find.byKey(fieldKey)).controller!.text;
+String _fieldText(WidgetTester tester, Key fieldKey) => tester
+    .widget<TextFormField>(
+      find.descendant(
+        of: find.byKey(fieldKey),
+        matching: find.byType(TextFormField),
+      ),
+    )
+    .controller!
+    .text;
 
 void main() {
   late FakeFirebaseFirestore firestore;

@@ -20,6 +20,7 @@ void main() {
             'temperature_2m': 14.5,
             'weather_code': 2,
             'wind_speed_10m': 11.2,
+            'relative_humidity_2m': 63,
           },
           'daily': {
             'time': ['2026-11-29', '2026-11-30'],
@@ -40,6 +41,7 @@ void main() {
       expect(forecast.current.temperature, 14.5);
       expect(forecast.current.weatherCode, 2);
       expect(forecast.current.windSpeed, 11.2);
+      expect(forecast.current.humidity, 63);
       expect(forecast.daily.length, 2);
       expect(forecast.daily.first.maxTemperature, 12.0);
       expect(forecast.daily.first.minTemperature, 4.0);
@@ -74,8 +76,9 @@ void main() {
         return http.Response(jsonEncode(payload), 200);
       });
 
-      final forecast = await OpenMeteoWeatherRepository(client: mockClient)
-          .getForecast(latitude: 46.384, longitude: 16.438);
+      final forecast = await OpenMeteoWeatherRepository(
+        client: mockClient,
+      ).getForecast(latitude: 46.384, longitude: 16.438);
 
       expect(forecast.daily[0].precipitationSum, 8.4);
       expect(forecast.daily[0].precipitationProbability, 90);
@@ -104,8 +107,9 @@ void main() {
         return http.Response(jsonEncode(payload), 200);
       });
 
-      final forecast = await OpenMeteoWeatherRepository(client: mockClient)
-          .getForecast(latitude: 46.384, longitude: 16.438);
+      final forecast = await OpenMeteoWeatherRepository(
+        client: mockClient,
+      ).getForecast(latitude: 46.384, longitude: 16.438);
 
       expect(forecast.daily[0].precipitationSum, 1.2);
       expect(forecast.daily[1].precipitationSum, isNull);
@@ -121,7 +125,7 @@ void main() {
       final repo = OpenMeteoWeatherRepository(client: mockClient);
 
       expect(
-            () => repo.getForecast(latitude: 46.384, longitude: 16.438),
+        () => repo.getForecast(latitude: 46.384, longitude: 16.438),
         throwsA(isA<WeatherException>()),
       );
     });

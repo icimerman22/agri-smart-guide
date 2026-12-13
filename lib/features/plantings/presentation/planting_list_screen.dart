@@ -1,3 +1,4 @@
+import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_components.dart';
 import 'package:flutter/material.dart';
 
@@ -92,7 +93,7 @@ class _PlantingListScreenState extends State<PlantingListScreen> {
       return const Center(
         key: PlantingKeys.listEmpty,
         child: Padding(
-          padding: EdgeInsets.all(24),
+          padding: EdgeInsets.all(AppSpace.xl),
           child: Text(
             'Nemate evidentiranih posađenih kultura.',
             textAlign: TextAlign.center,
@@ -105,7 +106,7 @@ class _PlantingListScreenState extends State<PlantingListScreen> {
       ..sort((a, b) => b.plantedAt.compareTo(a.plantedAt));
 
     return ListView.builder(
-      padding: const EdgeInsets.symmetric(vertical: 8),
+      padding: const EdgeInsets.symmetric(vertical: AppSpace.sm),
       itemCount: sorted.length,
       itemBuilder: (context, index) {
         final planting = sorted[index];
@@ -117,13 +118,10 @@ class _PlantingListScreenState extends State<PlantingListScreen> {
           key: PlantingKeys.listItem(planting.id),
           margin: AppSpace.tile,
           child: ListTile(
-            leading: const CircleAvatar(
-              backgroundColor: Colors.green,
-              child: Icon(Icons.eco, color: Colors.white),
-            ),
+            leading: const CircleAvatar(child: Icon(Icons.eco)),
             title: Text(
               cropName,
-              style: const TextStyle(fontWeight: FontWeight.bold),
+              style: Theme.of(context).textTheme.titleMedium,
             ),
             subtitle: Text(
               '$parcelName • ${formatShortDate(planting.plantedAt.toDate())}\n'
@@ -162,10 +160,11 @@ class _PlantingListScreenState extends State<PlantingListScreen> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 const Text('Katalog kultura nije moguće učitati.'),
-                const SizedBox(height: 12),
-                OutlinedButton(
+                const SizedBox(height: AppSpace.md),
+                AppButton(
+                  variant: AppButtonVariant.secondary,
                   onPressed: _reloadCrops,
-                  child: const Text('Pokušaj ponovno'),
+                  text: 'Pokušaj ponovno',
                 ),
               ],
             ),
@@ -229,7 +228,7 @@ class _PlantingListScreenState extends State<PlantingListScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Moje posađene kulture')),
+      appBar: const AppTopBar(title: 'Moje posađene kulture'),
       body: _buildBody(),
       floatingActionButton: FloatingActionButton(
         key: PlantingKeys.openPlantingForm,

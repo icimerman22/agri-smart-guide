@@ -12,6 +12,7 @@ class PlotDetailScreen extends StatefulWidget {
   const PlotDetailScreen({
     super.key,
     this.plotActions,
+    this.cropLabel,
     required this.plot,
     required this.authService,
     required this.plotRepository,
@@ -19,6 +20,7 @@ class PlotDetailScreen extends StatefulWidget {
   });
 
   final Plot plot;
+  final String? cropLabel;
   final Widget Function(Plot)? plotActions;
   final AuthService authService;
   final PlotRepository plotRepository;
@@ -53,8 +55,8 @@ class _PlotDetailScreenState extends State<PlotDetailScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text(plot.name),
+      appBar: AppTopBar(
+        title: plot.name,
         actions: [
           IconButton(
             icon: const Icon(Icons.edit),
@@ -73,35 +75,56 @@ class _PlotDetailScreenState extends State<PlotDetailScreen> {
             },
           ),
           IconButton(
-            icon: const Icon(Icons.delete, color: Colors.red),
+            icon: Icon(
+              Icons.delete_outline,
+              color: Theme.of(context).colorScheme.error,
+            ),
             tooltip: 'Obriši',
             onPressed: () => _confirmAndDelete(context),
           ),
         ],
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16.0),
+        padding: AppSpace.page,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Detalji parcele',
-              style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 20),
-            _buildDetailRow(Icons.location_on, 'Lokacija', plot.locationName),
-            const SizedBox(height: 12),
-            _buildDetailRow(Icons.straighten, 'Površina', '${plot.areaHa} ha'),
-            const SizedBox(height: 12),
-            _buildDetailRow(Icons.terrain, 'Tip tla', plot.soilType),
-            const SizedBox(height: 12),
-            _buildDetailRow(
-              Icons.map,
-              'Koordinate',
-              'Lat: ${plot.coordinates.latitude}, Lng: ${plot.coordinates.longitude}',
+            const SectionHeading('Detalji parcele'),
+            AppCard(
+              child: Column(
+                children: [
+                  if (widget.cropLabel != null) ...[
+                    _buildDetailRow(
+                      Icons.grass,
+                      'Trenutna kultura',
+                      widget.cropLabel!,
+                    ),
+                    const SizedBox(height: AppSpace.md),
+                  ],
+                  _buildDetailRow(
+                    Icons.location_on,
+                    'Lokacija',
+                    plot.locationName,
+                  ),
+                  const SizedBox(height: AppSpace.md),
+                  _buildDetailRow(
+                    Icons.straighten,
+                    'Površina',
+                    '${plot.areaHa} ha',
+                  ),
+                  const SizedBox(height: AppSpace.md),
+                  _buildDetailRow(Icons.terrain, 'Tip tla', plot.soilType),
+                  const SizedBox(height: AppSpace.md),
+                  _buildDetailRow(
+                    Icons.map,
+                    'Koordinate',
+                    'Lat: ${plot.coordinates.latitude}, Lng: ${plot.coordinates.longitude}',
+                  ),
+                ],
+              ),
             ),
             if (widget.plotActions != null) widget.plotActions!(plot),
-            const SizedBox(height: 32),
+            const SizedBox(height: AppSpace.xxl),
             StreamBuilder<SoilRecord?>(
               stream: _latestSoilRecord,
               builder: (context, snapshot) {
@@ -124,21 +147,15 @@ class _PlotDetailScreenState extends State<PlotDetailScreen> {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(icon, color: Colors.green.shade700),
-        const SizedBox(width: 12),
+        Icon(icon, color: Theme.of(context).colorScheme.primary),
+        const SizedBox(width: AppSpace.md),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                label,
-                style: const TextStyle(
-                  fontWeight: FontWeight.bold,
-                  color: Colors.grey,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(value, style: const TextStyle(fontSize: 16)),
+              Text(label, style: Theme.of(context).textTheme.bodyMedium),
+              const SizedBox(height: AppSpace.xs),
+              Text(value, style: Theme.of(context).textTheme.bodyLarge),
             ],
           ),
         ),

@@ -13,16 +13,16 @@ class CropDetailScreen extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
 
     return Scaffold(
-      appBar: AppBar(title: Text(crop.name)),
+      appBar: AppTopBar(title: crop.name),
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: AppSpace.page,
           children: [
             Container(
               height: 180,
               decoration: BoxDecoration(
                 color: colors.primaryContainer,
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(AppSpace.lg),
               ),
 
               child: crop.imageUrl == null
@@ -40,14 +40,14 @@ class CropDetailScreen extends StatelessWidget {
                       },
                     ),
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: AppSpace.section),
             Text(crop.name, style: Theme.of(context).textTheme.headlineMedium),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpace.sm),
             Text(
               crop.description,
               style: Theme.of(context).textTheme.bodyLarge,
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: AppSpace.xl),
             _CropInfoCard(
               icon: Icons.calendar_month_outlined,
               title: 'Preporučeno razdoblje sadnje',
@@ -68,7 +68,7 @@ class CropDetailScreen extends StatelessWidget {
               title: 'Potrebe za vodom',
               value: crop.waterRequirement,
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpace.md),
             Text(
               'Podaci su informativni. Uvjeti uzgoja mogu '
               'ovisiti o sorti, lokaciji i vremenskim prilikama.',
@@ -96,20 +96,20 @@ class _CropInfoCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return AppCard(
       padding: EdgeInsets.zero,
-      margin: const EdgeInsets.only(bottom: 12),
+      margin: const EdgeInsets.only(bottom: AppSpace.md),
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: AppSpace.page,
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Icon(icon),
-            const SizedBox(width: 12),
+            const SizedBox(width: AppSpace.md),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(title, style: Theme.of(context).textTheme.titleSmall),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: AppSpace.sm),
                   Text(value),
                 ],
               ),

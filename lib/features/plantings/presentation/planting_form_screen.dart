@@ -1,3 +1,5 @@
+import '../../../shared/widgets/app_text_field.dart';
+import '../../../shared/widgets/app_components.dart';
 import 'package:flutter/material.dart';
 
 import '../../../shared/formatters/date_format.dart';
@@ -104,10 +106,10 @@ class _PlantingFormScreenState extends State<PlantingFormScreen> {
             onPressed: () => Navigator.pop(dialogContext, false),
             child: const Text('Odustani'),
           ),
-          FilledButton(
+          AppButton(
             key: PlantingKeys.replaceConfirm,
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Zamijeni'),
+            text: 'Zamijeni',
           ),
         ],
       ),
@@ -170,7 +172,7 @@ class _PlantingFormScreenState extends State<PlantingFormScreen> {
     return Form(
       key: _formKey,
       child: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: AppSpace.page,
         children: [
           DropdownButtonFormField<String>(
             key: PlantingKeys.cropField,
@@ -186,7 +188,7 @@ class _PlantingFormScreenState extends State<PlantingFormScreen> {
                 : (value) => setState(() => _selectedCropId = value),
             validator: (value) => value == null ? 'Odaberite kulturu' : null,
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpace.md),
           DropdownButtonFormField<String>(
             key: PlantingKeys.parcelField,
             initialValue: _selectedParcelId,
@@ -201,15 +203,13 @@ class _PlantingFormScreenState extends State<PlantingFormScreen> {
                 : (value) => setState(() => _selectedParcelId = value),
             validator: (value) => value == null ? 'Odaberite parcelu' : null,
           ),
-          const SizedBox(height: 12),
-          TextFormField(
+          const SizedBox(height: AppSpace.md),
+          AppTextField(
             key: PlantingKeys.dateField,
             controller: _dateController,
             readOnly: true,
-            decoration: const InputDecoration(
-              labelText: 'Datum sadnje *',
-              suffixIcon: Icon(Icons.calendar_today_outlined),
-            ),
+            labelText: 'Datum sadnje *',
+            suffixIcon: Icons.calendar_today_outlined,
             onTap: _isSaving ? null : _pickDate,
             validator: (value) {
               final date = _plantedAt;
@@ -220,7 +220,7 @@ class _PlantingFormScreenState extends State<PlantingFormScreen> {
               return null;
             },
           ),
-          const SizedBox(height: 32),
+          const SizedBox(height: AppSpace.xxl),
           AppButton(
             key: PlantingKeys.save,
             text: _isSaving ? 'Spremanje...' : 'Evidentiraj sadnju',
@@ -254,10 +254,11 @@ class _PlantingFormScreenState extends State<PlantingFormScreen> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 const Text('Katalog kultura nije moguće učitati.'),
-                const SizedBox(height: 12),
-                OutlinedButton(
+                const SizedBox(height: AppSpace.md),
+                AppButton(
+                  variant: AppButtonVariant.secondary,
                   onPressed: _reloadCrops,
-                  child: const Text('Pokušaj ponovno'),
+                  text: 'Pokušaj ponovno',
                 ),
               ],
             ),
@@ -286,7 +287,7 @@ class _PlantingFormScreenState extends State<PlantingFormScreen> {
               return const Center(
                 key: PlantingKeys.noParcels,
                 child: Padding(
-                  padding: EdgeInsets.all(24),
+                  padding: EdgeInsets.all(AppSpace.xl),
                   child: Text(
                     'Nemate dodanih parcela. Prvo dodajte parcelu kako biste '
                     'mogli evidentirati sadnju.',
@@ -305,7 +306,7 @@ class _PlantingFormScreenState extends State<PlantingFormScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Evidentiraj sadnju')),
+      appBar: const AppTopBar(title: 'Evidentiraj sadnju'),
       body: _buildBody(),
     );
   }

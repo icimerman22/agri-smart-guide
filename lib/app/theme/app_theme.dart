@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 
 abstract final class AppSpace {
   static const xs = 4.0, sm = 8.0, md = 12.0, lg = 16.0, xl = 24.0, xxl = 32.0;
+  static const section = 20.0;
+  static const listBottom = 96.0;
   static const page = EdgeInsets.all(lg);
-  static const list = EdgeInsets.fromLTRB(lg, sm, lg, 96);
+  static const list = EdgeInsets.fromLTRB(lg, sm, lg, listBottom);
   static const tile = EdgeInsets.symmetric(horizontal: lg, vertical: 6);
 }
 
@@ -15,6 +17,9 @@ class AppTheme {
           brightness: Brightness.light,
         ).copyWith(
           primary: const Color(0xFF1B7A2C),
+          primaryContainer: const Color(0xffdef2df),
+          onPrimaryContainer: const Color(0xff14532d),
+          tertiary: const Color(0xffa64c07),
           onPrimary: Colors.white,
           secondary: const Color(0xFF14532D),
           onSecondary: Colors.white,
@@ -33,6 +38,10 @@ class AppTheme {
     final textTheme = base.textTheme
         .apply(bodyColor: colors.onSurface, displayColor: colors.secondary)
         .copyWith(
+          headlineMedium: base.textTheme.headlineMedium?.copyWith(
+            color: colors.secondary,
+            fontWeight: FontWeight.bold,
+          ),
           titleLarge: base.textTheme.titleLarge?.copyWith(
             color: colors.secondary,
             fontWeight: FontWeight.w600,
@@ -81,6 +90,33 @@ class AppTheme {
       dividerTheme: DividerThemeData(color: colors.outlineVariant, space: 1),
 
       textTheme: textTheme,
+      listTileTheme: ListTileThemeData(
+        iconColor: colors.primary,
+        titleTextStyle: textTheme.titleMedium,
+        subtitleTextStyle: textTheme.bodyMedium,
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: AppSpace.lg,
+          vertical: AppSpace.xs,
+        ),
+      ),
+      progressIndicatorTheme: ProgressIndicatorThemeData(
+        color: colors.primary,
+        linearTrackColor: colors.primaryContainer,
+      ),
+      chipTheme: ChipThemeData(
+        selectedColor: colors.primaryContainer,
+        showCheckmark: false,
+        side: BorderSide(color: colors.outlineVariant),
+        shape: const StadiumBorder(),
+      ),
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: colors.inverseSurface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppSpace.md),
+        ),
+      ),
+
       appBarTheme: AppBarTheme(
         backgroundColor: colors.surface,
         foregroundColor: colors.secondary,

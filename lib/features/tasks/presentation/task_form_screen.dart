@@ -1,3 +1,5 @@
+import '../../../shared/widgets/app_text_field.dart';
+import '../../../shared/widgets/app_components.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 
@@ -105,34 +107,32 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          widget.taskToEdit == null ? 'Novi zadatak' : 'Uredi zadatak',
-        ),
+      appBar: AppTopBar(
+        title: widget.taskToEdit == null ? 'Novi zadatak' : 'Uredi zadatak',
       ),
       body: Form(
         key: _formKey,
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: AppSpace.page,
           children: [
-            TextFormField(
+            AppTextField(
               controller: _title,
               enabled: !_isSaving,
-              decoration: const InputDecoration(labelText: 'Naziv'),
+              labelText: 'Naziv',
               textInputAction: TextInputAction.next,
               validator: (value) => value == null || value.trim().isEmpty
                   ? 'Unesite naziv zadatka.'
                   : null,
             ),
-            const SizedBox(height: 12),
-            TextFormField(
+            const SizedBox(height: AppSpace.md),
+            AppTextField(
               controller: _description,
               enabled: !_isSaving,
-              decoration: const InputDecoration(labelText: 'Opis (opcionalno)'),
+              labelText: 'Opis (opcionalno)',
               minLines: 2,
               maxLines: 4,
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpace.md),
             FormField<Timestamp>(
               key: _dateKey,
               initialValue: widget.taskToEdit?.dueAt,
@@ -155,10 +155,10 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
                 );
               },
             ),
-            const SizedBox(height: 32),
+            const SizedBox(height: AppSpace.xxl),
             if (_saveFailed)
               Padding(
-                padding: const EdgeInsets.only(bottom: 12),
+                padding: const EdgeInsets.only(bottom: AppSpace.md),
                 child: Semantics(
                   liveRegion: true,
                   child: Text(

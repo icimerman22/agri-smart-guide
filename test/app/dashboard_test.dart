@@ -26,6 +26,7 @@ class _Forecast implements WeatherRepository {
         temperature: 18,
         weatherCode: 2,
         windSpeed: 9,
+        humidity: 63,
       ),
       daily: [
         DailyWeather(

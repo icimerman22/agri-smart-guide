@@ -1,3 +1,5 @@
+import '../../../shared/widgets/app_text_field.dart';
+import '../../../shared/widgets/app_components.dart';
 import 'package:flutter/material.dart';
 
 import '../../../shared/models/note.dart';
@@ -173,27 +175,24 @@ class _NoteFormScreenState extends State<NoteFormScreen> {
       key: _formKey,
       child: ListView(
         key: NoteKeys.form,
-        padding: const EdgeInsets.all(16),
+        padding: AppSpace.page,
         children: [
-          TextFormField(
+          AppTextField(
             key: NoteKeys.titleField,
             controller: _title,
             enabled: !_isSaving,
-            decoration: const InputDecoration(labelText: 'Naslov'),
+            labelText: 'Naslov',
             maxLength: NoteValidators.maxTitleLength,
             textCapitalization: TextCapitalization.sentences,
             textInputAction: TextInputAction.next,
             validator: NoteValidators.title,
           ),
-          const SizedBox(height: 12),
-          TextFormField(
+          const SizedBox(height: AppSpace.md),
+          AppTextField(
             key: NoteKeys.contentField,
             controller: _content,
             enabled: !_isSaving,
-            decoration: const InputDecoration(
-              labelText: 'Sadržaj',
-              alignLabelWithHint: true,
-            ),
+            labelText: 'Sadržaj',
             maxLength: NoteValidators.maxContentLength,
             minLines: 5,
             maxLines: 12,
@@ -201,7 +200,7 @@ class _NoteFormScreenState extends State<NoteFormScreen> {
             textCapitalization: TextCapitalization.sentences,
             validator: NoteValidators.content,
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpace.md),
           _buildLinkField(
             fieldKey: NoteKeys.parcelField,
             label: 'Parcela (opcionalno)',
@@ -222,7 +221,7 @@ class _NoteFormScreenState extends State<NoteFormScreen> {
               _parcelRemoved = false;
             }),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpace.md),
           _buildLinkField(
             fieldKey: NoteKeys.cropField,
             label: 'Kultura (opcionalno)',
@@ -243,16 +242,18 @@ class _NoteFormScreenState extends State<NoteFormScreen> {
               _cropRemoved = false;
             }),
           ),
-          const SizedBox(height: 32),
+          const SizedBox(height: AppSpace.xxl),
           if (_saveError != null)
             Padding(
-              padding: const EdgeInsets.only(bottom: 12),
+              padding: const EdgeInsets.only(bottom: AppSpace.md),
               child: Semantics(
                 liveRegion: true,
                 child: Text(
                   _saveError!,
                   key: NoteKeys.saveError,
-                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: Theme.of(context).colorScheme.error,
+                  ),
                 ),
               ),
             ),
@@ -270,9 +271,7 @@ class _NoteFormScreenState extends State<NoteFormScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text(_isEditing ? 'Uredi bilješku' : 'Nova bilješka'),
-      ),
+      appBar: AppTopBar(title: _isEditing ? 'Uredi bilješku' : 'Nova bilješka'),
       body: _linksReady
           ? _buildForm(context)
           : const Center(
