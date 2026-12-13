@@ -92,24 +92,29 @@ void main() {
       });
     }
 
-    testWidgets('allows a corrected form and preserves a six-character password', (
-      tester,
-    ) async {
-      final auth = FakeAuthService();
-      await pumpAuthApp(tester, auth, AppRoutes.login);
-      await tapAuthButton(tester, AuthKeys.loginSubmit);
-      await tester.pumpAndSettle();
-      expect(find.text('Molimo unesite lozinku.'), findsOneWidget);
+    testWidgets(
+      'allows a corrected form and preserves a six-character password',
+      (tester) async {
+        final auth = FakeAuthService();
+        await pumpAuthApp(tester, auth, AppRoutes.login);
+        await tapAuthButton(tester, AuthKeys.loginSubmit);
+        await tester.pumpAndSettle();
+        expect(find.text('Molimo unesite lozinku.'), findsOneWidget);
 
-      await fillLogin(tester, email: ' user@example.com ', password: ' 1234 ');
-      await tapAuthButton(tester, AuthKeys.loginSubmit);
-      await tester.pumpAndSettle();
+        await fillLogin(
+          tester,
+          email: ' user@example.com ',
+          password: ' 1234 ',
+        );
+        await tapAuthButton(tester, AuthKeys.loginSubmit);
+        await tester.pumpAndSettle();
 
-      expect(auth.signInCalls, 1);
-      expect(auth.lastEmail, 'user@example.com');
-      expect(auth.lastPassword, ' 1234 ');
-      expect(find.byType(HomeScreen), findsOneWidget);
-    });
+        expect(auth.signInCalls, 1);
+        expect(auth.lastEmail, 'user@example.com');
+        expect(auth.lastPassword, ' 1234 ');
+        expect(find.byType(HomeScreen), findsOneWidget);
+      },
+    );
   });
 
   group('Login service responses', () {
@@ -136,7 +141,12 @@ void main() {
         expect(auth.currentUser, isNull);
         expect(
           tester
-              .widget<ElevatedButton>(find.byKey(AuthKeys.loginSubmit))
+              .widget<FilledButton>(
+                find.descendant(
+                  of: find.byKey(AuthKeys.loginSubmit),
+                  matching: find.byWidgetPredicate((w) => w is FilledButton),
+                ),
+              )
               .onPressed,
           isNotNull,
         );
@@ -161,7 +171,12 @@ void main() {
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
       expect(
         tester
-            .widget<ElevatedButton>(find.byKey(AuthKeys.loginSubmit))
+            .widget<FilledButton>(
+              find.descendant(
+                of: find.byKey(AuthKeys.loginSubmit),
+                matching: find.byWidgetPredicate((w) => w is FilledButton),
+              ),
+            )
             .onPressed,
         isNull,
       );

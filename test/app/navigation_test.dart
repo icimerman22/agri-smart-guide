@@ -78,7 +78,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.byType(HomeScreen), findsOneWidget);
         expect(auth.currentUser?.email, 'user@example.com');
-        expect(find.textContaining('user@example.com'), findsOneWidget);
+        expect(find.text('Današnji zadaci'), findsOneWidget);
         expectNoPreviousRoute(tester);
         await tester.binding.handlePopRoute();
         await tester.pumpAndSettle();
@@ -126,6 +126,10 @@ void main() {
     expect(auth.currentUser, same(user));
 
     auth.signOutError = null;
+    ScaffoldMessenger.of(
+      tester.element(find.byType(HomeScreen)),
+    ).hideCurrentSnackBar();
+    await tester.pumpAndSettle();
     await tapAuthButton(tester, AuthKeys.logout);
     await tester.pumpAndSettle();
     expect(auth.signOutCalls, 2);

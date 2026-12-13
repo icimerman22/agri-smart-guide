@@ -31,11 +31,9 @@ void main() {
   final factories =
       <String, Object Function(DocumentSnapshot<Map<String, dynamic>>)>{
         'UserProfile': UserProfile.fromFirestore,
-        'Parcel': Parcel.fromFirestore,
         'Crop': Crop.fromFirestore,
         'Planting': Planting.fromFirestore,
         'FarmTask': FarmTask.fromFirestore,
-        'SoilAnalysis': SoilAnalysis.fromFirestore,
         'VegetationRecord': VegetationRecord.fromFirestore,
         'Note': Note.fromFirestore,
         'Harvest': Harvest.fromFirestore,
@@ -52,22 +50,23 @@ void main() {
   }
   test('snapshot uses its document ID and native Firestore values', () {
     final time = Timestamp(1700000000, 123456789);
-    final parcel = Parcel.fromFirestore(
+    final planting = Planting.fromFirestore(
       _Snapshot({
         'id': 'ignored-embedded-id',
         'ownerId': 'alice',
-        'name': 'Polje',
-        'areaHa': 2,
-        'soilType': 'loam',
-        'locationName': 'Zagreb',
-        'coordinates': const GeoPoint(45.8, 16),
+        'parcelId': 'p1',
+        'cropId': 'tomato',
+        'plantedAt': time,
+        'expectedHarvestAt': time,
+        'stage': 'planted',
+        'status': 'active',
+        'seasonYear': 2023,
         'createdAt': time,
         'updatedAt': time,
       }),
     );
-    expect(parcel.id, 'snapshot-id');
-    expect(parcel.areaHa, 2.0);
-    expect(parcel.createdAt.nanoseconds, 123456789);
-    expect(parcel.activePlantingId, isNull);
+    expect(planting.id, 'snapshot-id');
+    expect(planting.seasonYear, 2023);
+    expect(planting.createdAt.nanoseconds, 123456789);
   });
 }

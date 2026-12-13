@@ -1,10 +1,12 @@
-import 'package:agri_smart_guide/features/crops/data/crop_catalog_data_source.dart';
+import '../../../shared/widgets/app_button.dart';
+import '../../../shared/widgets/app_components.dart';
+import '../../crops/domain/crop_catalog_data_source.dart';
 import 'package:flutter/material.dart';
 
 import '../../../shared/formatters/date_format.dart';
 import '../../../shared/models/note.dart';
 import '../../auth/domain/auth_service.dart';
-import '../../plots/data/plot_repository.dart';
+import '../../plots/domain/plot_repository.dart';
 import '../domain/note_repository.dart';
 import 'note_detail_screen.dart';
 import 'note_form_screen.dart';
@@ -14,6 +16,7 @@ import 'note_link_options.dart';
 class NoteListScreen extends StatefulWidget {
   const NoteListScreen({
     super.key,
+    this.parcelId,
     required this.authService,
     required this.ownerId,
     required this.noteRepository,
@@ -21,6 +24,7 @@ class NoteListScreen extends StatefulWidget {
     required this.cropDataSource,
   });
 
+  final String? parcelId;
   final AuthService authService;
   final String ownerId;
   final NoteRepository noteRepository;
@@ -76,6 +80,7 @@ class _NoteListScreenState extends State<NoteListScreen> {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => NoteFormScreen(
+          parcelId: widget.parcelId,
           ownerId: widget.ownerId,
           noteRepository: widget.noteRepository,
           linkOptions: _linkOptions,
@@ -95,7 +100,10 @@ class _NoteListScreenState extends State<NoteListScreen> {
     return ListenableBuilder(
       listenable: _linkOptions,
       builder: (context, _) => ListView.builder(
-        padding: const EdgeInsets.symmetric(vertical: 8),
+        padding: const EdgeInsets.only(
+          top: AppSpace.sm,
+          bottom: AppSpace.listBottom,
+        ),
         itemCount: notes.length,
         itemBuilder: (context, index) {
           final note = notes[index];
@@ -104,9 +112,10 @@ class _NoteListScreenState extends State<NoteListScreen> {
             ?_linkOptions.parcelLabel(note.parcelId),
             ?_linkOptions.cropLabel(note.cropId),
           ].join(' • ');
-          return Card(
+          return AppCard(
+            padding: EdgeInsets.zero,
             key: NoteKeys.listItem(note.id),
-            margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+            margin: AppSpace.tile,
             child: ListTile(
               leading: const Icon(Icons.sticky_note_2_outlined),
               title: Text(
@@ -137,12 +146,12 @@ class _NoteListScreenState extends State<NoteListScreen> {
     }
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Bilješke')),
+      appBar: const AppTopBar(title: 'Bilješke'),
       body: StreamBuilder<List<Note>>(
         stream: _notes,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
+            return const AppLoading();
           }
           if (snapshot.hasError) {
             return Center(
@@ -151,17 +160,25 @@ class _NoteListScreenState extends State<NoteListScreen> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   const Text('Učitavanje bilješki nije uspjelo.'),
-                  OutlinedButton(
+                  AppButton(
+                    variant: AppButtonVariant.secondary,
                     onPressed: () => setState(() {
                       _notes = widget.noteRepository.watchNotes(widget.ownerId);
                     }),
-                    child: const Text('Pokušaj ponovno'),
+                    text: 'Pokušaj ponovno',
                   ),
                 ],
               ),
             );
           }
-          return _buildList(snapshot.data ?? const []);
+          return _buildList(
+            (snapshot.data ?? const [])
+                .where(
+                  (e) =>
+                      widget.parcelId == null || e.parcelId == widget.parcelId,
+                )
+                .toList(),
+          );
         },
       ),
       floatingActionButton: FloatingActionButton(

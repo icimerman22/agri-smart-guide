@@ -1,4 +1,4 @@
-import 'package:agri_smart_guide/features/crops/data/crop_catalog_data_source.dart';
+import 'package:agri_smart_guide/features/crops/domain/crop_catalog_data_source.dart';
 import 'package:agri_smart_guide/shared/models/crop.dart';
 
 class FakeCropCatalogDataSource implements CropCatalogDataSource {

@@ -1,3 +1,4 @@
+import '../../../shared/widgets/app_components.dart';
 import 'package:flutter/material.dart';
 
 class ActivityMonthCalendar extends StatefulWidget {
@@ -108,7 +109,12 @@ class _ActivityMonthCalendarState extends State<ActivityMonthCalendar> {
     final localizations = MaterialLocalizations.of(context);
     final firstWeekday = localizations.firstDayOfWeekIndex;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpace.sm,
+        AppSpace.xs,
+        AppSpace.sm,
+        AppSpace.sm,
+      ),
       child: Column(
         children: [
           Row(
@@ -149,7 +155,7 @@ class _ActivityMonthCalendarState extends State<ActivityMonthCalendar> {
                 ),
             ],
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: AppSpace.xs),
           SizedBox(
             height: _dayHeight * _maxWeeks,
             child: PageView.builder(
@@ -215,7 +221,7 @@ class _CalendarDay extends StatelessWidget {
                 alignment: Alignment.center,
                 children: [
                   Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 7),
+                    padding: const EdgeInsets.symmetric(vertical: AppSpace.sm),
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
                       child: Text(

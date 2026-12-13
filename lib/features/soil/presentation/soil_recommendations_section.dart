@@ -1,7 +1,7 @@
+import '../../../shared/widgets/app_components.dart';
 import 'package:flutter/material.dart';
 
 import '../../../shared/formatters/date_format.dart';
-import '../../../shared/widgets/app_card.dart';
 import '../domain/recommendations/soil_recommendation.dart';
 import '../domain/recommendations/soil_recommendation_service.dart';
 import '../domain/soil_record.dart';
@@ -27,13 +27,13 @@ class SoilRecommendationsSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text('Preporuke za tlo', style: textTheme.titleLarge),
-        const SizedBox(height: 4),
+        const SizedBox(height: AppSpace.xs),
         Text(
           'Preporuke su orijentacijske i izračunate za srednje teško tlo. '
           'Ne zamjenjuju stručnu analizu tla.',
           style: textTheme.bodySmall,
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpace.sm),
         if (record == null)
           const AppCard(
             key: SoilRecommendationKeys.empty,
@@ -50,7 +50,7 @@ class SoilRecommendationsSection extends StatelessWidget {
                 Text(
                   'Mjerenje od ${formatShortDate(record.measuredAt.toDate())}',
                   key: SoilRecommendationKeys.measuredAt,
-                  style: const TextStyle(fontWeight: FontWeight.bold),
+                  style: Theme.of(context).textTheme.titleMedium,
                 ),
                 for (final recommendation in service.recommend(record)) ...[
                   const Divider(height: 16),
@@ -73,7 +73,7 @@ class SoilRecommendationsUnavailable extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text('Preporuke za tlo', style: Theme.of(context).textTheme.titleLarge),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpace.sm),
         const AppCard(
           key: SoilRecommendationKeys.error,
           child: Text('Podatke o tlu trenutno nije moguće učitati.'),
@@ -98,24 +98,27 @@ class _RecommendationTile extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Icon(soilTypeIcon(recommendation.type), color: color),
-        const SizedBox(width: 12),
+        const SizedBox(width: AppSpace.md),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Wrap(
-                spacing: 8,
-                runSpacing: 4,
+                spacing: AppSpace.sm,
+                runSpacing: AppSpace.xs,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   Text(recommendation.type.label, style: textTheme.labelLarge),
-                  _Badge(label: recommendation.level.label, color: color),
+                  RecommendationBadge(
+                    label: recommendation.level.label,
+                    color: color,
+                  ),
                 ],
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: AppSpace.xs),
               Text(
                 recommendation.message,
-                style: const TextStyle(fontWeight: FontWeight.w600),
+                style: Theme.of(context).textTheme.titleMedium,
               ),
               Text(recommendation.reason, style: textTheme.bodySmall),
             ],
@@ -126,31 +129,11 @@ class _RecommendationTile extends StatelessWidget {
   }
 }
 
-class _Badge extends StatelessWidget {
-  const _Badge({required this.label, required this.color});
-
-  final String label;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: color),
-      ),
-      child: Text(label, style: TextStyle(color: color, fontSize: 12)),
-    );
-  }
-}
-
 Color soilLevelColor(BuildContext context, SoilRecommendationLevel level) {
   final scheme = Theme.of(context).colorScheme;
   return switch (level) {
     SoilRecommendationLevel.required => scheme.error,
-    SoilRecommendationLevel.monitor => Colors.orange.shade800,
+    SoilRecommendationLevel.monitor => scheme.tertiary,
     SoilRecommendationLevel.notRequired => scheme.primary,
   };
 }

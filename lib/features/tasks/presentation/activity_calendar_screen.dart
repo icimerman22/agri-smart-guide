@@ -1,3 +1,5 @@
+import '../../../shared/widgets/app_button.dart';
+import '../../../shared/widgets/app_components.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
@@ -9,10 +11,12 @@ import 'activity_month_calendar.dart';
 class ActivityCalendarScreen extends StatefulWidget {
   const ActivityCalendarScreen({
     super.key,
+    this.parcelId,
     required this.repository,
     required this.ownerId,
   });
 
+  final String? parcelId;
   final TaskRepository repository;
   final String ownerId;
 
@@ -34,6 +38,9 @@ class _ActivityCalendarScreenState extends State<ActivityCalendarScreen> {
     return widget.repository.watchTasks(widget.ownerId).map((tasks) {
       final byDate = <DateTime, List<FarmTask>>{};
       for (final task in tasks) {
+        if (widget.parcelId != null && task.parcelId != widget.parcelId) {
+          continue;
+        }
         byDate.putIfAbsent(task.dueDate, () => []).add(task);
       }
       return byDate;
@@ -43,7 +50,8 @@ class _ActivityCalendarScreenState extends State<ActivityCalendarScreen> {
   @override
   void didUpdateWidget(ActivityCalendarScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.ownerId != oldWidget.ownerId ||
+    if (widget.parcelId != oldWidget.parcelId ||
+        widget.ownerId != oldWidget.ownerId ||
         widget.repository != oldWidget.repository) {
       _tasksByDate = _watchTasksByDate();
     }
@@ -60,13 +68,14 @@ class _ActivityCalendarScreenState extends State<ActivityCalendarScreen> {
     return CustomScrollView(
       slivers: [
         SliverPadding(
-          padding: const EdgeInsets.all(16),
+          padding: AppSpace.page,
           sliver: SliverMainAxisGroup(
             slivers: [
               SliverToBoxAdapter(
                 child: Column(
                   children: [
-                    Card(
+                    AppCard(
+                      padding: EdgeInsets.zero,
                       child: ActivityMonthCalendar(
                         today: _today,
                         selectedDate: _selectedDate,
@@ -75,13 +84,13 @@ class _ActivityCalendarScreenState extends State<ActivityCalendarScreen> {
                             setState(() => _selectedDate = date),
                       ),
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: AppSpace.md),
                     Text(
                       'Odabrani datum • ${formatShortDate(_selectedDate)}',
                       textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.bodyMedium,
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: AppSpace.md),
                   ],
                 ),
               ),
@@ -111,11 +120,12 @@ class _ActivityCalendarScreenState extends State<ActivityCalendarScreen> {
               'Učitavanje zadataka nije uspjelo.',
               textAlign: TextAlign.center,
             ),
-            const SizedBox(height: 8),
-            OutlinedButton(
+            const SizedBox(height: AppSpace.sm),
+            AppButton(
+              variant: AppButtonVariant.secondary,
               onPressed: () =>
                   setState(() => _tasksByDate = _watchTasksByDate()),
-              child: const Text('Pokušaj ponovno'),
+              text: 'Pokušaj ponovno',
             ),
           ],
         ),
@@ -133,7 +143,8 @@ class _ActivityCalendarScreenState extends State<ActivityCalendarScreen> {
       itemCount: tasks.length,
       itemBuilder: (context, index) {
         final task = tasks[index];
-        return Card(
+        return AppCard(
+          padding: EdgeInsets.zero,
           child: ListTile(
             title: Text(task.title),
             subtitle: Text(task.isCompleted ? 'Izvršen' : 'Neizvršen'),
@@ -150,7 +161,7 @@ class _ActivityCalendarScreenState extends State<ActivityCalendarScreen> {
       locale: const Locale('hr'),
       delegates: GlobalMaterialLocalizations.delegates,
       child: Scaffold(
-        appBar: AppBar(title: const Text('Kalendar aktivnosti')),
+        appBar: const AppTopBar(title: 'Kalendar aktivnosti'),
         body: SafeArea(
           child: Center(
             child: ConstrainedBox(

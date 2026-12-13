@@ -1,7 +1,7 @@
+import '../../../shared/widgets/app_components.dart';
 import 'package:flutter/material.dart';
 
 import '../../../shared/formatters/date_format.dart';
-import '../../../shared/widgets/app_card.dart';
 import '../domain/weather_recommendation.dart';
 import '../domain/weather_recommendation_service.dart';
 import 'recommendation_keys.dart';
@@ -22,12 +22,12 @@ class RecommendationsSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text('Preporuke', style: Theme.of(context).textTheme.titleLarge),
-        const SizedBox(height: 4),
+        const SizedBox(height: AppSpace.xs),
         Text(
           'Orijentacijske preporuke prema prognozi za odabranu lokaciju.',
           style: Theme.of(context).textTheme.bodySmall,
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpace.sm),
         if (days.isEmpty)
           const AppCard(
             key: RecommendationKeys.empty,
@@ -49,14 +49,14 @@ class _DayCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       key: RecommendationKeys.day(day.date),
-      padding: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.only(bottom: AppSpace.sm),
       child: AppCard(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
               formatShortDate(day.date),
-              style: const TextStyle(fontWeight: FontWeight.bold),
+              style: Theme.of(context).textTheme.titleMedium,
             ),
             for (final recommendation in day.recommendations) ...[
               const Divider(height: 16),
@@ -87,36 +87,39 @@ class _RecommendationTile extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Icon(activityIcon(recommendation.activity), color: color),
-        const SizedBox(width: 12),
+        const SizedBox(width: AppSpace.md),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Wrap(
-                spacing: 8,
-                runSpacing: 4,
+                spacing: AppSpace.sm,
+                runSpacing: AppSpace.xs,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   Text(
                     recommendation.activity.label,
                     style: textTheme.labelLarge,
                   ),
-                  _Badge(label: recommendation.level.label, color: color),
+                  RecommendationBadge(
+                    label: recommendation.level.label,
+                    color: color,
+                  ),
                   if (recommendation.basedOnIncompleteData)
-                    _Badge(
+                    RecommendationBadge(
                       key: RecommendationKeys.incomplete(
                         recommendation.date,
                         recommendation.activity,
                       ),
                       label: 'Nepotpuni podaci',
-                      color: Theme.of(context).colorScheme.outline,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                 ],
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: AppSpace.xs),
               Text(
                 recommendation.message,
-                style: const TextStyle(fontWeight: FontWeight.w600),
+                style: Theme.of(context).textTheme.titleMedium,
               ),
               Text(recommendation.reason, style: textTheme.bodySmall),
             ],
@@ -127,32 +130,12 @@ class _RecommendationTile extends StatelessWidget {
   }
 }
 
-class _Badge extends StatelessWidget {
-  const _Badge({super.key, required this.label, required this.color});
-
-  final String label;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: color),
-      ),
-      child: Text(label, style: TextStyle(color: color, fontSize: 12)),
-    );
-  }
-}
-
 /// Boja razine: crvena za odgodu, narančasta za oprez, zelena za povoljno.
 Color levelColor(BuildContext context, RecommendationLevel level) {
   final scheme = Theme.of(context).colorScheme;
   return switch (level) {
     RecommendationLevel.avoid => scheme.error,
-    RecommendationLevel.caution => Colors.orange.shade800,
+    RecommendationLevel.caution => scheme.tertiary,
     RecommendationLevel.favorable => scheme.primary,
   };
 }

@@ -1,28 +1,30 @@
-
+import '../../../shared/widgets/app_button.dart';
+import '../../../shared/widgets/app_components.dart';
 import 'package:flutter/material.dart';
 
 import '../../auth/domain/auth_service.dart';
-import '../../plots/data/plot_repository.dart';
+import '../../plots/domain/plot_repository.dart';
 import '../../plots/domain/plot_model.dart';
-import '../data/soil_repository.dart';
+import '../domain/soil_repository.dart';
 import '../domain/soil_record.dart';
 import 'soil_form_screen.dart';
 
 class SoilRecordsScreen extends StatefulWidget {
   const SoilRecordsScreen({
     super.key,
+    this.parcelId,
     required this.authService,
     required this.plotRepository,
     required this.soilRepository,
   });
 
+  final String? parcelId;
   final AuthService authService;
   final PlotRepository plotRepository;
   final SoilRepository soilRepository;
 
   @override
-  State<SoilRecordsScreen> createState() =>
-      _SoilRecordsScreenState();
+  State<SoilRecordsScreen> createState() => _SoilRecordsScreenState();
 }
 
 class _SoilRecordsScreenState extends State<SoilRecordsScreen> {
@@ -36,11 +38,9 @@ class _SoilRecordsScreenState extends State<SoilRecordsScreen> {
     final user = widget.authService.currentUser;
 
     if (user != null) {
-      _recordsStream =
-          widget.soilRepository.watchRecords(user.uid);
+      _recordsStream = widget.soilRepository.watchRecords(user.uid);
 
-      _plotsStream =
-          widget.plotRepository.getPlots(user.uid);
+      _plotsStream = widget.plotRepository.watchPlots(user.uid);
     }
   }
 
@@ -61,6 +61,7 @@ class _SoilRecordsScreenState extends State<SoilRecordsScreen> {
     final saved = await Navigator.of(context).push<bool>(
       MaterialPageRoute<bool>(
         builder: (_) => SoilFormScreen(
+          parcelId: widget.parcelId,
           authService: widget.authService,
           plotRepository: widget.plotRepository,
           soilRepository: widget.soilRepository,
@@ -82,32 +83,29 @@ class _SoilRecordsScreenState extends State<SoilRecordsScreen> {
     );
   }
 
-  Widget _buildRecords(
-      List<SoilRecord> records,
-      Map<String, Plot> plots,
-      ) {
+  Widget _buildRecords(List<SoilRecord> records, Map<String, Plot> plots) {
     if (records.isEmpty) {
       return Center(
         child: Padding(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.all(AppSpace.xl),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(
+              Icon(
                 Icons.science_outlined,
-                size: 64,
-                color: Colors.grey,
+                size: 52,
+                color: Theme.of(context).colorScheme.primary,
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpace.lg),
               const Text(
                 'Još nemate evidentiranih mjerenja tla.',
                 textAlign: TextAlign.center,
               ),
-              const SizedBox(height: 16),
-              FilledButton.icon(
+              const SizedBox(height: AppSpace.lg),
+              AppButton(
                 onPressed: () => _openForm(),
-                icon: const Icon(Icons.add),
-                label: const Text('Dodaj prvo mjerenje'),
+                icon: Icons.add,
+                text: 'Dodaj prvo mjerenje',
               ),
             ],
           ),
@@ -116,34 +114,26 @@ class _SoilRecordsScreenState extends State<SoilRecordsScreen> {
     }
 
     return ListView.builder(
-      padding: const EdgeInsets.symmetric(vertical: 8),
+      padding: const EdgeInsets.symmetric(vertical: AppSpace.sm),
       itemCount: records.length,
       itemBuilder: (context, index) {
         final record = records[index];
 
-        final parcelName =
-            plots[record.parcelId]?.name ??
-                'Nepoznata parcela';
+        final parcelName = plots[record.parcelId]?.name ?? 'Nepoznata parcela';
 
-        return Card(
-          margin: const EdgeInsets.symmetric(
-            horizontal: 16,
-            vertical: 6,
-          ),
+        return AppCard(
+          padding: EdgeInsets.zero,
+          margin: AppSpace.tile,
           child: ListTile(
-            leading: const CircleAvatar(
-              child: Icon(Icons.water_drop_outlined),
-            ),
+            leading: const CircleAvatar(child: Icon(Icons.water_drop_outlined)),
             title: Text(
               parcelName,
-              style: const TextStyle(
-                fontWeight: FontWeight.bold,
-              ),
+              style: Theme.of(context).textTheme.titleMedium,
             ),
             subtitle: Text(
               'pH: ${_formatNumber(record.ph)} • '
-                  'Vlažnost: ${_formatNumber(record.moisturePercent)} %\n'
-                  'Mjereno: ${_formatDate(record.measuredAt.toDate())}',
+              'Vlažnost: ${_formatNumber(record.moisturePercent)} %\n'
+              'Mjereno: ${_formatDate(record.measuredAt.toDate())}',
             ),
             isThreeLine: true,
             trailing: IconButton(
@@ -163,9 +153,7 @@ class _SoilRecordsScreenState extends State<SoilRecordsScreen> {
     final plotsStream = _plotsStream;
 
     if (recordsStream == null || plotsStream == null) {
-      return const Center(
-        child: Text('Korisnik nije prijavljen.'),
-      );
+      return const Center(child: Text('Korisnik nije prijavljen.'));
     }
 
     return StreamBuilder<List<Plot>>(
@@ -175,21 +163,16 @@ class _SoilRecordsScreenState extends State<SoilRecordsScreen> {
           return Center(
             child: Text(
               'Greška prilikom učitavanja parcela: '
-                  '${plotsSnapshot.error}',
+              '${plotsSnapshot.error}',
             ),
           );
         }
 
         if (!plotsSnapshot.hasData) {
-          return const Center(
-            child: CircularProgressIndicator(),
-          );
+          return const AppLoading();
         }
 
-        final plots = {
-          for (final plot in plotsSnapshot.data!)
-            plot.id: plot,
-        };
+        final plots = {for (final plot in plotsSnapshot.data!) plot.id: plot};
 
         return StreamBuilder<List<SoilRecord>>(
           stream: recordsStream,
@@ -198,19 +181,23 @@ class _SoilRecordsScreenState extends State<SoilRecordsScreen> {
               return Center(
                 child: Text(
                   'Greška prilikom učitavanja '
-                      'mjerenja tla: ${recordsSnapshot.error}',
+                  'mjerenja tla: ${recordsSnapshot.error}',
                 ),
               );
             }
 
             if (!recordsSnapshot.hasData) {
-              return const Center(
-                child: CircularProgressIndicator(),
-              );
+              return const AppLoading();
             }
 
             return _buildRecords(
-              recordsSnapshot.data!,
+              (recordsSnapshot.data!)
+                  .where(
+                    (e) =>
+                        widget.parcelId == null ||
+                        e.parcelId == widget.parcelId,
+                  )
+                  .toList(),
               plots,
             );
           },
@@ -222,9 +209,7 @@ class _SoilRecordsScreenState extends State<SoilRecordsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Podaci o tlu'),
-      ),
+      appBar: const AppTopBar(title: 'Podaci o tlu'),
       body: _buildBody(),
       floatingActionButton: FloatingActionButton(
         onPressed: () => _openForm(),

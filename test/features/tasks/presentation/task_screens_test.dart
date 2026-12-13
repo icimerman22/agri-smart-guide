@@ -140,7 +140,7 @@ void main() {
       expect(find.text('14.04.2030 • Izvršen\nNavečer'), findsOneWidget);
       expect(repository.tasksFor(alice.uid).single.isCompleted, isTrue);
 
-      await tester.pageBack();
+      await tapAndSettle(tester, find.text('Početna'));
       await tester.pumpAndSettle();
       await tapAndSettle(tester, find.text('Zadaci'));
       await tapAndSettle(tester, find.text('Zalij vrt'));

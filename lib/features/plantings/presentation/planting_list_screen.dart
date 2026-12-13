@@ -1,13 +1,15 @@
+import '../../../shared/widgets/app_button.dart';
+import '../../../shared/widgets/app_components.dart';
 import 'package:flutter/material.dart';
 
+import '../../../shared/formatters/date_format.dart';
 import '../../../shared/models/planting.dart';
 import '../../auth/domain/auth_service.dart';
-import 'package:agri_smart_guide/shared/models/crop.dart';
-import '../../crops/data/crop_catalog_data_source.dart';
+import '../../../shared/models/crop.dart';
+import '../../crops/domain/crop_catalog_data_source.dart';
 
-import '../../plots/data/plot_repository.dart';
+import '../../plots/domain/plot_repository.dart';
 import '../../plots/domain/plot_model.dart';
-import '../domain/planting_formatters.dart';
 import '../domain/planting_repository.dart';
 import '../domain/planting_stage.dart';
 import 'planting_detail_screen.dart';
@@ -17,12 +19,14 @@ import 'planting_keys.dart';
 class PlantingListScreen extends StatefulWidget {
   const PlantingListScreen({
     super.key,
+    this.parcelId,
     required this.authService,
     required this.plotRepository,
     required this.plantingRepository,
     required this.cropDataSource,
   });
 
+  final String? parcelId;
   final AuthService authService;
   final PlotRepository plotRepository;
   final PlantingRepository plantingRepository;
@@ -44,7 +48,7 @@ class _PlantingListScreenState extends State<PlantingListScreen> {
     final user = widget.authService.currentUser;
     if (user != null) {
       _plantingsStream = widget.plantingRepository.watchPlantings(user.uid);
-      _plotsStream = widget.plotRepository.getPlots(user.uid);
+      _plotsStream = widget.plotRepository.watchPlots(user.uid);
     }
   }
 
@@ -70,6 +74,7 @@ class _PlantingListScreenState extends State<PlantingListScreen> {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => PlantingFormScreen(
+          parcelId: widget.parcelId,
           authService: widget.authService,
           plotRepository: widget.plotRepository,
           plantingRepository: widget.plantingRepository,
@@ -88,7 +93,7 @@ class _PlantingListScreenState extends State<PlantingListScreen> {
       return const Center(
         key: PlantingKeys.listEmpty,
         child: Padding(
-          padding: EdgeInsets.all(24),
+          padding: EdgeInsets.all(AppSpace.xl),
           child: Text(
             'Nemate evidentiranih posađenih kultura.',
             textAlign: TextAlign.center,
@@ -101,26 +106,25 @@ class _PlantingListScreenState extends State<PlantingListScreen> {
       ..sort((a, b) => b.plantedAt.compareTo(a.plantedAt));
 
     return ListView.builder(
-      padding: const EdgeInsets.symmetric(vertical: 8),
+      padding: const EdgeInsets.symmetric(vertical: AppSpace.sm),
       itemCount: sorted.length,
       itemBuilder: (context, index) {
         final planting = sorted[index];
         final cropName = crops[planting.cropId]?.name ?? planting.cropId;
-        final parcelName = plots[planting.parcelId]?.name ?? 'Nepoznata parcela';
-        return Card(
+        final parcelName =
+            plots[planting.parcelId]?.name ?? 'Nepoznata parcela';
+        return AppCard(
+          padding: EdgeInsets.zero,
           key: PlantingKeys.listItem(planting.id),
-          margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+          margin: AppSpace.tile,
           child: ListTile(
-            leading: const CircleAvatar(
-              backgroundColor: Colors.green,
-              child: Icon(Icons.eco, color: Colors.white),
-            ),
+            leading: const CircleAvatar(child: Icon(Icons.eco)),
             title: Text(
               cropName,
-              style: const TextStyle(fontWeight: FontWeight.bold),
+              style: Theme.of(context).textTheme.titleMedium,
             ),
             subtitle: Text(
-              '$parcelName • ${formatPlantingDate(planting.plantedAt.toDate())}\n'
+              '$parcelName • ${formatShortDate(planting.plantedAt.toDate())}\n'
               '${PlantingStage.labelOf(planting.stage)} • '
               '${PlantingStatus.labelOf(planting.status)}',
             ),
@@ -156,10 +160,11 @@ class _PlantingListScreenState extends State<PlantingListScreen> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 const Text('Katalog kultura nije moguće učitati.'),
-                const SizedBox(height: 12),
-                OutlinedButton(
+                const SizedBox(height: AppSpace.md),
+                AppButton(
+                  variant: AppButtonVariant.secondary,
                   onPressed: _reloadCrops,
-                  child: const Text('Pokušaj ponovno'),
+                  text: 'Pokušaj ponovno',
                 ),
               ],
             ),
@@ -201,7 +206,17 @@ class _PlantingListScreenState extends State<PlantingListScreen> {
                     child: CircularProgressIndicator(),
                   );
                 }
-                return _buildList(plantingsSnapshot.data!, crops, plots);
+                return _buildList(
+                  (plantingsSnapshot.data!)
+                      .where(
+                        (e) =>
+                            widget.parcelId == null ||
+                            e.parcelId == widget.parcelId,
+                      )
+                      .toList(),
+                  crops,
+                  plots,
+                );
               },
             );
           },
@@ -213,7 +228,7 @@ class _PlantingListScreenState extends State<PlantingListScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Moje posađene kulture')),
+      appBar: const AppTopBar(title: 'Moje posađene kulture'),
       body: _buildBody(),
       floatingActionButton: FloatingActionButton(
         key: PlantingKeys.openPlantingForm,

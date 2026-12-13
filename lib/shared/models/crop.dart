@@ -1,4 +1,3 @@
-
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import 'firestore_fields.dart';
@@ -38,10 +37,6 @@ class Crop {
   final String? growingConditions;
   final String? imageUrl;
   final int? sortOrder;
-
-  int get growingDurationDays => growthDays;
-
-  String get waterNeeds => waterRequirement;
 
   String get plantingPeriodText {
     final value = plantingPeriod?.trim();

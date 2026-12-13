@@ -1,3 +1,4 @@
+import '../../../shared/widgets/app_components.dart';
 import 'package:flutter/material.dart';
 import '../../../app/routes.dart';
 import '../../../shared/widgets/app_button.dart';
@@ -73,12 +74,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    final colors = Theme.of(context).colorScheme;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Agri Smart Guide - Registracija')),
+      appBar: const AppTopBar(title: 'Agri Smart Guide - Registracija'),
       body: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: AppSpace.page,
         child: Center(
           child: SingleChildScrollView(
             child: Form(
@@ -91,24 +91,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   Text(
                     'Izradite račun',
                     textAlign: TextAlign.center,
-                    style: textTheme.headlineMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: textTheme.headlineMedium,
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: AppSpace.xl),
                   if (_errorMessage != null) ...[
-                    Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: colors.errorContainer,
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Text(
-                        _errorMessage!,
-                        style: TextStyle(color: colors.onErrorContainer),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
+                    FormErrorMessage(_errorMessage!),
+                    const SizedBox(height: AppSpace.lg),
                   ],
                   AppTextField(
                     key: AuthKeys.registerEmail,
@@ -118,7 +106,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     keyboardType: TextInputType.emailAddress,
                     validator: AuthValidators.email,
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: AppSpace.lg),
                   AppTextField(
                     key: AuthKeys.registerPassword,
                     controller: _passwordController,
@@ -127,7 +115,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     obscureText: true,
                     validator: AuthValidators.password,
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: AppSpace.lg),
                   AppTextField(
                     key: AuthKeys.registerConfirmPassword,
                     controller: _confirmPasswordController,
@@ -139,7 +127,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       _passwordController.text,
                     ),
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: AppSpace.xl),
                   AppButton(
                     key: AuthKeys.registerSubmit,
                     text: _isLoading
@@ -147,7 +135,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         : 'Registriraj se',
                     onPressed: _isLoading ? null : _handleRegister,
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: AppSpace.lg),
                   TextButton(
                     key: AuthKeys.goToLogin,
                     onPressed: _isLoading ? null : _goToLogin,

@@ -1,3 +1,5 @@
+import '../../../shared/widgets/app_button.dart';
+import '../../../shared/widgets/app_components.dart';
 import 'package:flutter/material.dart';
 
 import '../../../shared/formatters/date_format.dart';
@@ -10,11 +12,15 @@ import 'task_form_screen.dart';
 class TaskListScreen extends StatefulWidget {
   const TaskListScreen({
     super.key,
+    this.parcelId,
+    this.todayRequest = 0,
     required this.authService,
     required this.ownerId,
     required this.repository,
   });
 
+  final String? parcelId;
+  final int todayRequest;
   final AuthService authService;
   final String ownerId;
   final TaskRepository repository;
@@ -27,6 +33,13 @@ class _TaskListScreenState extends State<TaskListScreen> {
   late Stream<List<FarmTask>> _tasks = widget.repository.watchTasks(
     widget.ownerId,
   );
+  late int filter = widget.todayRequest > 0 ? 1 : 0;
+  @override
+  void didUpdateWidget(TaskListScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.todayRequest != oldWidget.todayRequest) filter = 1;
+  }
+
   final _savingTasks = <String>{};
 
   bool get _hasSession => widget.authService.currentUser?.uid == widget.ownerId;
@@ -37,6 +50,7 @@ class _TaskListScreenState extends State<TaskListScreen> {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => TaskFormScreen(
+          parcelId: widget.parcelId,
           ownerId: widget.ownerId,
           taskToEdit: task,
           onSave: (edited) async {
@@ -76,25 +90,10 @@ class _TaskListScreenState extends State<TaskListScreen> {
   }
 
   Future<void> _confirmDelete(FarmTask task) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Brisanje zadatka'),
-        content: Text('Želite li obrisati zadatak „${task.title}”?'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Odustani'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            style: TextButton.styleFrom(
-              foregroundColor: Theme.of(dialogContext).colorScheme.error,
-            ),
-            child: const Text('Obriši'),
-          ),
-        ],
-      ),
+    final confirmed = await confirmDeletion(
+      context,
+      'Brisanje zadatka',
+      'Želite li obrisati zadatak "${task.title}"?',
     );
     if (!mounted || confirmed != true) return;
 
@@ -107,11 +106,14 @@ class _TaskListScreenState extends State<TaskListScreen> {
 
   Widget _buildList(List<FarmTask> items) {
     if (items.isEmpty) {
-      return const Center(child: Text('Nemate dodanih zadataka.'));
+      return const AppMessage('Nemate dodanih zadataka.');
     }
 
     return ListView.builder(
-      padding: const EdgeInsets.symmetric(vertical: 8),
+      padding: const EdgeInsets.only(
+        top: AppSpace.sm,
+        bottom: AppSpace.listBottom,
+      ),
       itemCount: items.length,
       itemBuilder: (context, index) {
         final task = items[index];
@@ -122,8 +124,9 @@ class _TaskListScreenState extends State<TaskListScreen> {
             : task.isCompleted
             ? 'Izvršen'
             : 'Neizvršen';
-        return Card(
-          margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+        return AppCard(
+          padding: EdgeInsets.zero,
+          margin: AppSpace.tile,
           child: ListTile(
             leading: Tooltip(
               message: task.isCompleted
@@ -154,7 +157,10 @@ class _TaskListScreenState extends State<TaskListScreen> {
             isThreeLine: task.description.isNotEmpty,
             onTap: isSaving ? null : () => _openForm(task: task),
             trailing: IconButton(
-              icon: const Icon(Icons.delete_outline),
+              icon: Icon(
+                Icons.delete_outline,
+                color: Theme.of(context).colorScheme.error,
+              ),
               tooltip: 'Obriši zadatak',
               onPressed: isSaving ? null : () => _confirmDelete(task),
             ),
@@ -173,17 +179,22 @@ class _TaskListScreenState extends State<TaskListScreen> {
     }
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Zadaci'),
+      appBar: AppTopBar(
+        title: 'Moji zadaci',
         actions: [
-          IconButton(
-            icon: const Icon(Icons.calendar_month_outlined),
-            tooltip: 'Kalendar aktivnosti',
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => ActivityCalendarScreen(
-                  repository: widget.repository,
-                  ownerId: widget.ownerId,
+          Tooltip(
+            message: 'Kalendar aktivnosti',
+            child: TextButton.icon(
+              icon: const Icon(Icons.calendar_month_outlined),
+              label: const Text('Kalendar'),
+
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => ActivityCalendarScreen(
+                    parcelId: widget.parcelId,
+                    repository: widget.repository,
+                    ownerId: widget.ownerId,
+                  ),
                 ),
               ),
             ),
@@ -194,7 +205,7 @@ class _TaskListScreenState extends State<TaskListScreen> {
         stream: _tasks,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
+            return const AppLoading();
           }
           if (snapshot.hasError) {
             return Center(
@@ -202,17 +213,57 @@ class _TaskListScreenState extends State<TaskListScreen> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   const Text('Učitavanje zadataka nije uspjelo.'),
-                  OutlinedButton(
+                  AppButton(
+                    variant: AppButtonVariant.secondary,
                     onPressed: () => setState(() {
                       _tasks = widget.repository.watchTasks(widget.ownerId);
                     }),
-                    child: const Text('Pokušaj ponovno'),
+                    text: 'Pokušaj ponovno',
                   ),
                 ],
               ),
             );
           }
-          return _buildList(snapshot.data ?? const []);
+          final now = DateTime.now();
+          final today = DateTime.utc(now.year, now.month, now.day);
+          final items = (snapshot.data ?? const <FarmTask>[]).where((task) {
+            if (widget.parcelId != null && task.parcelId != widget.parcelId) {
+              return false;
+            }
+            return switch (filter) {
+              1 => task.dueDate == today,
+              2 => task.dueDate.isAfter(today) && !task.isCompleted,
+              3 => task.isCompleted,
+              _ => true,
+            };
+          }).toList();
+          const labels = ['Svi', 'Danas', 'Nadolazeći', 'Dovršeni'];
+          return Column(
+            children: [
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: AppSpace.lg),
+                child: Row(
+                  children: [
+                    for (var i = 0; i < labels.length; i++)
+                      Padding(
+                        padding: const EdgeInsets.only(right: AppSpace.sm),
+                        child: ChoiceChip(
+                          label: Text(labels[i]),
+                          selected: filter == i,
+                          onSelected: (_) => setState(() => filter = i),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: items.isEmpty && filter != 0
+                    ? const AppMessage('Nema zadataka za odabrani filtar.')
+                    : _buildList(items),
+              ),
+            ],
+          );
         },
       ),
       floatingActionButton: FloatingActionButton(

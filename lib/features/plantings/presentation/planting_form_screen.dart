@@ -1,17 +1,21 @@
+import '../../../shared/widgets/app_text_field.dart';
+import '../../../shared/widgets/app_components.dart';
 import 'package:flutter/material.dart';
 
+import '../../../shared/formatters/date_format.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../auth/domain/auth_service.dart';
-import '../../plots/data/plot_repository.dart';
+import '../../plots/domain/plot_repository.dart';
 import '../../plots/domain/plot_model.dart';
 import '../domain/planting_repository.dart';
 import 'planting_keys.dart';
-import 'package:agri_smart_guide/shared/models/crop.dart';
-import '../../crops/data/crop_catalog_data_source.dart';
+import '../../../shared/models/crop.dart';
+import '../../crops/domain/crop_catalog_data_source.dart';
 
 class PlantingFormScreen extends StatefulWidget {
   const PlantingFormScreen({
     super.key,
+    this.parcelId,
     required this.authService,
     required this.plotRepository,
     required this.plantingRepository,
@@ -19,6 +23,7 @@ class PlantingFormScreen extends StatefulWidget {
     this.today,
   });
 
+  final String? parcelId;
   final AuthService authService;
   final PlotRepository plotRepository;
   final PlantingRepository plantingRepository;
@@ -39,7 +44,7 @@ class _PlantingFormScreenState extends State<PlantingFormScreen> {
   List<Crop> _crops = const [];
   List<Plot> _plots = const [];
   String? _selectedCropId;
-  String? _selectedParcelId;
+  late String? _selectedParcelId = widget.parcelId;
   DateTime? _plantedAt;
   bool _isSaving = false;
 
@@ -54,7 +59,7 @@ class _PlantingFormScreenState extends State<PlantingFormScreen> {
     _cropsFuture = widget.cropDataSource.loadCrops();
     final user = widget.authService.currentUser;
     if (user != null) {
-      _plotsStream = widget.plotRepository.getPlots(user.uid);
+      _plotsStream = widget.plotRepository.watchPlots(user.uid);
     }
   }
 
@@ -66,12 +71,6 @@ class _PlantingFormScreenState extends State<PlantingFormScreen> {
 
   void _reloadCrops() {
     setState(() => _cropsFuture = widget.cropDataSource.loadCrops());
-  }
-
-  String _formatDate(DateTime date) {
-    final day = date.day.toString().padLeft(2, '0');
-    final month = date.month.toString().padLeft(2, '0');
-    return '$day.$month.${date.year}';
   }
 
   Future<void> _pickDate() async {
@@ -87,7 +86,7 @@ class _PlantingFormScreenState extends State<PlantingFormScreen> {
 
     setState(() {
       _plantedAt = picked;
-      _dateController.text = _formatDate(picked);
+      _dateController.text = formatShortDate(picked);
     });
     _formKey.currentState?.validate();
   }
@@ -107,10 +106,10 @@ class _PlantingFormScreenState extends State<PlantingFormScreen> {
             onPressed: () => Navigator.pop(dialogContext, false),
             child: const Text('Odustani'),
           ),
-          FilledButton(
+          AppButton(
             key: PlantingKeys.replaceConfirm,
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Zamijeni'),
+            text: 'Zamijeni',
           ),
         ],
       ),
@@ -119,7 +118,9 @@ class _PlantingFormScreenState extends State<PlantingFormScreen> {
   }
 
   void _showMessage(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   Future<void> _save() async {
@@ -171,7 +172,7 @@ class _PlantingFormScreenState extends State<PlantingFormScreen> {
     return Form(
       key: _formKey,
       child: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: AppSpace.page,
         children: [
           DropdownButtonFormField<String>(
             key: PlantingKeys.cropField,
@@ -187,7 +188,7 @@ class _PlantingFormScreenState extends State<PlantingFormScreen> {
                 : (value) => setState(() => _selectedCropId = value),
             validator: (value) => value == null ? 'Odaberite kulturu' : null,
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpace.md),
           DropdownButtonFormField<String>(
             key: PlantingKeys.parcelField,
             initialValue: _selectedParcelId,
@@ -202,15 +203,13 @@ class _PlantingFormScreenState extends State<PlantingFormScreen> {
                 : (value) => setState(() => _selectedParcelId = value),
             validator: (value) => value == null ? 'Odaberite parcelu' : null,
           ),
-          const SizedBox(height: 12),
-          TextFormField(
+          const SizedBox(height: AppSpace.md),
+          AppTextField(
             key: PlantingKeys.dateField,
             controller: _dateController,
             readOnly: true,
-            decoration: const InputDecoration(
-              labelText: 'Datum sadnje *',
-              suffixIcon: Icon(Icons.calendar_today_outlined),
-            ),
+            labelText: 'Datum sadnje *',
+            suffixIcon: Icons.calendar_today_outlined,
             onTap: _isSaving ? null : _pickDate,
             validator: (value) {
               final date = _plantedAt;
@@ -221,7 +220,7 @@ class _PlantingFormScreenState extends State<PlantingFormScreen> {
               return null;
             },
           ),
-          const SizedBox(height: 32),
+          const SizedBox(height: AppSpace.xxl),
           AppButton(
             key: PlantingKeys.save,
             text: _isSaving ? 'Spremanje...' : 'Evidentiraj sadnju',
@@ -255,10 +254,11 @@ class _PlantingFormScreenState extends State<PlantingFormScreen> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 const Text('Katalog kultura nije moguće učitati.'),
-                const SizedBox(height: 12),
-                OutlinedButton(
+                const SizedBox(height: AppSpace.md),
+                AppButton(
+                  variant: AppButtonVariant.secondary,
                   onPressed: _reloadCrops,
-                  child: const Text('Pokušaj ponovno'),
+                  text: 'Pokušaj ponovno',
                 ),
               ],
             ),
@@ -287,7 +287,7 @@ class _PlantingFormScreenState extends State<PlantingFormScreen> {
               return const Center(
                 key: PlantingKeys.noParcels,
                 child: Padding(
-                  padding: EdgeInsets.all(24),
+                  padding: EdgeInsets.all(AppSpace.xl),
                   child: Text(
                     'Nemate dodanih parcela. Prvo dodajte parcelu kako biste '
                     'mogli evidentirati sadnju.',
@@ -306,7 +306,7 @@ class _PlantingFormScreenState extends State<PlantingFormScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Evidentiraj sadnju')),
+      appBar: const AppTopBar(title: 'Evidentiraj sadnju'),
       body: _buildBody(),
     );
   }

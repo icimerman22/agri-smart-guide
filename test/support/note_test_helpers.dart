@@ -2,13 +2,14 @@ import 'package:agri_smart_guide/features/auth/domain/auth_service.dart';
 import 'package:agri_smart_guide/features/notes/data/firestore_note_repository.dart';
 import 'package:agri_smart_guide/features/notes/domain/note_repository.dart';
 import 'package:agri_smart_guide/features/notes/presentation/note_list_screen.dart';
-import 'package:agri_smart_guide/features/plots/data/plot_repository.dart';
+import 'package:agri_smart_guide/features/crops/domain/crop_catalog_data_source.dart';
+import 'package:agri_smart_guide/features/plots/data/firestore_plot_repository.dart';
+import 'package:agri_smart_guide/features/plots/domain/plot_repository.dart';
 import 'package:agri_smart_guide/shared/models/crop.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:agri_smart_guide/features/crops/data/crop_catalog_data_source.dart';
 
 import 'fake_auth_service.dart';
 
@@ -100,7 +101,7 @@ Future<void> pumpNoteList(
         ownerId: ownerId,
         noteRepository:
             noteRepository ?? FirestoreNoteRepository(firestore: firestore),
-        plotRepository: plotRepository ?? PlotRepository(firestore: firestore),
+        plotRepository: plotRepository ?? FirestorePlotRepository(firestore: firestore),
         cropDataSource: cropDataSource ?? FakeNoteCropDataSource(),
       ),
     ),

@@ -1,16 +1,22 @@
+import '../../../shared/widgets/app_components.dart';
 import 'package:flutter/material.dart';
+import '../../../shared/formatters/date_format.dart';
 import '../../plots/domain/plot_model.dart';
 import '../../recommendations/domain/weather_recommendation_service.dart';
 import '../../recommendations/presentation/recommendations_section.dart';
-import '../data/weather_repository.dart';
 import '../domain/weather_code_mapper.dart';
 import '../domain/weather_model.dart';
+import '../domain/weather_repository.dart';
 
 class WeatherScreen extends StatefulWidget {
   const WeatherScreen({
     super.key,
     required this.weatherRepository,
     this.initialPlot,
+    this.onSelect,
+    this.sharedForecast,
+    this.fallbackLocation,
+    this.onRefresh,
     this.availablePlots = const [],
     this.plotsStream,
     this.recommendationService = const WeatherRecommendationService(),
@@ -22,6 +28,10 @@ class WeatherScreen extends StatefulWidget {
   /// pravila, a testovi mogu predati servis s vlastitim pravilima.
   final WeatherRecommendationService recommendationService;
   final Plot? initialPlot;
+  final String? fallbackLocation;
+  final ValueChanged<Plot>? onSelect;
+  final Future<WeatherForecast>? sharedForecast;
+  final VoidCallback? onRefresh;
   final List<Plot> availablePlots;
   final Stream<List<Plot>>? plotsStream;
 
@@ -36,9 +46,23 @@ class _WeatherScreenState extends State<WeatherScreen> {
   @override
   void initState() {
     super.initState();
-    _selectedPlot = widget.initialPlot ??
+    _selectedPlot =
+        widget.initialPlot ??
         (widget.availablePlots.isNotEmpty ? widget.availablePlots.first : null);
-    _loadForecast();
+    if (widget.sharedForecast == null) {
+      _loadForecast();
+    } else {
+      _forecastFuture = widget.sharedForecast;
+    }
+  }
+
+  @override
+  void didUpdateWidget(WeatherScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.sharedForecast != null) {
+      _selectedPlot = widget.initialPlot;
+      _forecastFuture = widget.sharedForecast;
+    }
   }
 
   double get _latitude => _selectedPlot?.coordinates.latitude ?? 45.815;
@@ -46,10 +70,11 @@ class _WeatherScreenState extends State<WeatherScreen> {
 
   String get _locationLabel {
     if (_selectedPlot == null) {
-      return 'Zadana lokacija ($_latitude,$_longitude)';
+      return widget.fallbackLocation ??
+          'Zadana lokacija ($_latitude,$_longitude)';
     }
     if (_selectedPlot!.locationName.isNotEmpty) {
-      return '${_selectedPlot!.name} •${_selectedPlot!.locationName}';
+      return '${_selectedPlot!.name} • ${_selectedPlot!.locationName}';
     }
     return _selectedPlot!.name;
   }
@@ -63,22 +88,27 @@ class _WeatherScreenState extends State<WeatherScreen> {
     });
   }
 
-  String _formatDate(DateTime date) {
-    final day = date.day.toString().padLeft(2, '0');
-    final month = date.month.toString().padLeft(2, '0');
-    return '$day.$month.${date.year}';
-  }
-
   Widget _buildPlotSelector(List<Plot> plots) {
     if (plots.isEmpty) return const SizedBox.shrink();
 
-    final currentSelection =
-    plots.contains(_selectedPlot) ? _selectedPlot : plots.first;
+    final currentSelection = plots.contains(_selectedPlot)
+        ? _selectedPlot
+        : plots.first;
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpace.lg,
+        AppSpace.md,
+        AppSpace.lg,
+        AppSpace.xs,
+      ),
       child: DropdownButtonFormField<Plot>(
-        value: currentSelection,
+        // initialValue is only read when the field is created, so the key
+        // recreates the field whenever the shown plot changes (e.g. the
+        // selected plot was deleted and the first one is used instead).
+        key: ValueKey(currentSelection?.id),
+        initialValue: currentSelection,
+        isExpanded: true,
         decoration: const InputDecoration(
           labelText: 'Odaberi parcelu / lokaciju',
           border: OutlineInputBorder(),
@@ -86,17 +116,22 @@ class _WeatherScreenState extends State<WeatherScreen> {
         items: plots
             .map(
               (plot) => DropdownMenuItem<Plot>(
-            value: plot,
-            child: Text(
-              plot.locationName.isNotEmpty
-                  ? '${plot.name} (${plot.locationName})'
-                  : plot.name,
-            ),
-          ),
-        )
+                value: plot,
+                child: Text(
+                  plot.locationName.isNotEmpty
+                      ? '${plot.name} (${plot.locationName})'
+                      : plot.name,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            )
             .toList(),
         onChanged: (plot) {
           if (plot == null) return;
+          if (widget.onSelect != null) {
+            widget.onSelect!(plot);
+            return;
+          }
           setState(() {
             _selectedPlot = plot;
           });
@@ -109,13 +144,13 @@ class _WeatherScreenState extends State<WeatherScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Vremenska prognoza'),
+      appBar: AppTopBar(
+        title: 'Vremenska prognoza',
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
             tooltip: 'Osvježi prognozu',
-            onPressed: _loadForecast,
+            onPressed: widget.onRefresh ?? _loadForecast,
           ),
         ],
       ),
@@ -146,42 +181,19 @@ class _WeatherScreenState extends State<WeatherScreen> {
               future: _forecastFuture,
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting) {
-                  return const Center(child: CircularProgressIndicator());
+                  return const AppLoading();
                 }
 
                 if (snapshot.hasError) {
                   final errorMessage = snapshot.error is WeatherException
                       ? snapshot.error.toString()
                       : 'Nije moguće dohvatiti vremenske podatke.';
-                  return Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(24.0),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const Icon(
-                            Icons.cloud_off,
-                            size: 56,
-                            color: Colors.redAccent,
-                          ),
-                          const SizedBox(height: 12),
-                          Text(
-                            errorMessage,
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(fontSize: 16),
-                          ),
-                          const SizedBox(height: 16),
-                          ElevatedButton.icon(
-                            onPressed: _loadForecast,
-                            icon: const Icon(Icons.refresh),
-                            label: const Text('Pokušaj ponovno'),
-                          ),
-                        ],
-                      ),
-                    ),
+                  return AppMessage(
+                    errorMessage,
+                    icon: Icons.cloud_off_outlined,
+                    retry: widget.onRefresh ?? _loadForecast,
                   );
                 }
-
                 final forecast = snapshot.data;
                 if (forecast == null) {
                   return const Center(
@@ -190,107 +202,119 @@ class _WeatherScreenState extends State<WeatherScreen> {
                 }
 
                 final current = forecast.current;
-                final currentDescription =
-                WeatherCodeMapper.describe(current.weatherCode);
-                final currentIcon =
-                WeatherCodeMapper.iconFor(current.weatherCode);
+                final currentDescription = WeatherCodeMapper.describe(
+                  current.weatherCode,
+                );
+                final currentIcon = WeatherCodeMapper.iconFor(
+                  current.weatherCode,
+                );
 
                 return RefreshIndicator(
                   onRefresh: () async {
-                    _loadForecast();
-                    await _forecastFuture;
+                    if (widget.onRefresh != null) {
+                      widget.onRefresh!();
+                      await WidgetsBinding.instance.endOfFrame;
+                    } else {
+                      _loadForecast();
+                    }
+                    try {
+                      await _forecastFuture;
+                    } catch (_) {
+                      /* FutureBuilder displays the error. */
+                    }
                   },
                   child: ListView(
-                    padding: const EdgeInsets.all(16),
+                    padding: AppSpace.page,
                     children: [
-                      Card(
+                      AppCard(
+                        padding: EdgeInsets.zero,
                         child: Padding(
-                          padding: const EdgeInsets.all(16),
+                          padding: AppSpace.page,
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
                                 _locationLabel,
-                                style: const TextStyle(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w600,
-                                  color: Colors.grey,
-                                ),
+                                style: Theme.of(context).textTheme.bodyMedium,
                               ),
-                              const SizedBox(height: 12),
+                              const SizedBox(height: AppSpace.md),
                               Row(
                                 children: [
                                   Icon(
                                     currentIcon,
                                     size: 48,
-                                    color: Colors.green.shade700,
+                                    color: Theme.of(
+                                      context,
+                                    ).colorScheme.primary,
                                   ),
-                                  const SizedBox(width: 16),
-                                  Column(
-                                    crossAxisAlignment:
-                                    CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        '${current.temperature.toStringAsFixed(1)} °C',
-                                        style: const TextStyle(
-                                          fontSize: 32,
-                                          fontWeight: FontWeight.bold,
+                                  const SizedBox(width: AppSpace.lg),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          '${current.temperature.toStringAsFixed(1)} °C',
+                                          style: Theme.of(
+                                            context,
+                                          ).textTheme.headlineMedium,
                                         ),
-                                      ),
-                                      Text(
-                                        currentDescription,
-                                        style: const TextStyle(fontSize: 16),
-                                      ),
-                                    ],
+                                        Text(
+                                          currentDescription,
+                                          style: Theme.of(
+                                            context,
+                                          ).textTheme.bodyLarge,
+                                        ),
+                                      ],
+                                    ),
                                   ),
                                 ],
                               ),
+                              if (current.humidity != null) ...[
+                                const SizedBox(height: AppSpace.md),
+                                Text('Vlažnost zraka: ${current.humidity} %'),
+                              ],
                               if (current.windSpeed != null) ...[
-                                const SizedBox(height: 12),
+                                const SizedBox(height: AppSpace.md),
                                 Text(
                                   'Vjetar: ${current.windSpeed!.toStringAsFixed(1)} km/h',
-                                  style: const TextStyle(color: Colors.grey),
+                                  style: Theme.of(context).textTheme.bodyMedium,
                                 ),
                               ],
                             ],
                           ),
                         ),
                       ),
-                      const SizedBox(height: 20),
-                      const Text(
-                        'Višednevna prognoza',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
+                      const SectionHeading('Višednevna prognoza'),
+                      const SizedBox(height: AppSpace.sm),
                       ...forecast.daily.map((dayItem) {
-                        final description =
-                        WeatherCodeMapper.describe(dayItem.weatherCode);
-                        final icon =
-                        WeatherCodeMapper.iconFor(dayItem.weatherCode);
-                        return Card(
-                          margin: const EdgeInsets.only(bottom: 8),
+                        final description = WeatherCodeMapper.describe(
+                          dayItem.weatherCode,
+                        );
+                        final icon = WeatherCodeMapper.iconFor(
+                          dayItem.weatherCode,
+                        );
+                        return AppCard(
+                          padding: EdgeInsets.zero,
+                          margin: const EdgeInsets.only(bottom: AppSpace.sm),
                           child: ListTile(
-                            leading: Icon(icon, color: Colors.green.shade700),
+                            leading: Icon(
+                              icon,
+                              color: Theme.of(context).colorScheme.primary,
+                            ),
                             title: Text(
-                              _formatDate(dayItem.date),
-                              style:
-                              const TextStyle(fontWeight: FontWeight.bold),
+                              formatShortDate(dayItem.date),
+                              style: Theme.of(context).textTheme.titleMedium,
                             ),
                             subtitle: Text(description),
                             trailing: Text(
                               '${dayItem.maxTemperature.toStringAsFixed(0)}° /${dayItem.minTemperature.toStringAsFixed(0)}°',
-                              style: const TextStyle(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 15,
-                              ),
+                              style: Theme.of(context).textTheme.titleMedium,
                             ),
                           ),
                         );
                       }),
-                      const SizedBox(height: 20),
+                      const SizedBox(height: AppSpace.section),
                       RecommendationsSection(
                         days: widget.recommendationService.recommend(forecast),
                       ),

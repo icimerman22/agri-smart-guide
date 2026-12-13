@@ -1,3 +1,4 @@
+import '../../../shared/widgets/app_components.dart';
 import 'package:flutter/material.dart';
 
 import '../../../shared/widgets/app_button.dart';
@@ -92,7 +93,7 @@ class _ChangePasswordSectionState extends State<ChangePasswordSection> {
             'Promjena lozinke',
             style: Theme.of(context).textTheme.titleMedium,
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpace.md),
           AppTextField(
             key: ProfileKeys.currentPassword,
             labelText: 'Trenutna lozinka',
@@ -101,7 +102,7 @@ class _ChangePasswordSectionState extends State<ChangePasswordSection> {
             obscureText: true,
             enabled: !_isChanging,
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpace.md),
           AppTextField(
             key: ProfileKeys.newPassword,
             labelText: 'Nova lozinka',
@@ -110,7 +111,7 @@ class _ChangePasswordSectionState extends State<ChangePasswordSection> {
             obscureText: true,
             enabled: !_isChanging,
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpace.md),
           AppTextField(
             key: ProfileKeys.confirmNewPassword,
             labelText: 'Potvrda nove lozinke',
@@ -122,7 +123,7 @@ class _ChangePasswordSectionState extends State<ChangePasswordSection> {
             obscureText: true,
             enabled: !_isChanging,
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: AppSpace.section),
           AppButton(
             key: ProfileKeys.changePassword,
             text: _isChanging ? 'Mijenjanje...' : 'Promijeni lozinku',

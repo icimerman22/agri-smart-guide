@@ -1,12 +1,13 @@
+import '../../../shared/widgets/app_components.dart';
 import 'package:flutter/material.dart';
 
+import '../../../shared/formatters/date_format.dart';
 import '../../../shared/models/planting.dart';
 import '../../auth/domain/auth_service.dart';
-import 'package:agri_smart_guide/shared/models/crop.dart';
-import '../../crops/data/crop_catalog_data_source.dart';
-import '../../plots/data/plot_repository.dart';
+import '../../../shared/models/crop.dart';
+import '../../crops/domain/crop_catalog_data_source.dart';
+import '../../plots/domain/plot_repository.dart';
 import '../../plots/domain/plot_model.dart';
-import '../domain/planting_formatters.dart';
 import '../domain/planting_repository.dart';
 import '../domain/planting_stage.dart';
 import 'planting_keys.dart';
@@ -41,18 +42,25 @@ class _PlantingDetailScreenState extends State<PlantingDetailScreen> {
   void initState() {
     super.initState();
     _cropsFuture = widget.cropDataSource.loadCrops();
-    _plantingStream = widget.plantingRepository.watchPlanting(widget.plantingId);
+    _plantingStream = widget.plantingRepository.watchPlanting(
+      widget.plantingId,
+    );
     final user = widget.authService.currentUser;
     if (user != null) {
-      _plotsStream = widget.plotRepository.getPlots(user.uid);
+      _plotsStream = widget.plotRepository.watchPlots(user.uid);
     }
   }
 
   void _showMessage(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
-  Future<void> _run(Future<void> Function(String ownerId) action, String success) async {
+  Future<void> _run(
+    Future<void> Function(String ownerId) action,
+    String success,
+  ) async {
     final user = widget.authService.currentUser;
     if (user == null) {
       _showMessage('Korisnik nije prijavljen.');
@@ -99,13 +107,13 @@ class _PlantingDetailScreenState extends State<PlantingDetailScreen> {
 
   Widget _row(String label, String value) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
+      padding: const EdgeInsets.symmetric(vertical: AppSpace.sm),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SizedBox(
             width: 140,
-            child: Text(label, style: const TextStyle(color: Colors.grey)),
+            child: Text(label, style: Theme.of(context).textTheme.bodyMedium),
           ),
           Expanded(child: Text(value)),
         ],
@@ -123,17 +131,17 @@ class _PlantingDetailScreenState extends State<PlantingDetailScreen> {
     final knownStage = PlantingStage.fromKey(planting.stage);
 
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: AppSpace.page,
       children: [
         _row('Kultura', cropName),
         _row('Parcela', parcelName),
-        _row('Datum sadnje', formatPlantingDate(planting.plantedAt.toDate())),
+        _row('Datum sadnje', formatShortDate(planting.plantedAt.toDate())),
         _row(
           'Očekivana berba',
-          formatPlantingDate(planting.expectedHarvestAt.toDate()),
+          formatShortDate(planting.expectedHarvestAt.toDate()),
         ),
         _row('Sezona', planting.seasonYear.toString()),
-        const SizedBox(height: 16),
+        const SizedBox(height: AppSpace.lg),
         DropdownButtonFormField<PlantingStage>(
           key: PlantingKeys.stageField,
           initialValue: knownStage,
@@ -151,7 +159,7 @@ class _PlantingDetailScreenState extends State<PlantingDetailScreen> {
                   }
                 },
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpace.sm),
         SwitchListTile(
           key: PlantingKeys.statusSwitch,
           contentPadding: EdgeInsets.zero,
@@ -173,9 +181,7 @@ class _PlantingDetailScreenState extends State<PlantingDetailScreen> {
     return FutureBuilder<List<Crop>>(
       future: _cropsFuture,
       builder: (context, cropsSnapshot) {
-        final crops = {
-          for (final c in cropsSnapshot.data ?? <Crop>[]) c.id: c,
-        };
+        final crops = {for (final c in cropsSnapshot.data ?? <Crop>[]) c.id: c};
 
         return StreamBuilder<List<Plot>>(
           stream: plotsStream,
@@ -218,7 +224,7 @@ class _PlantingDetailScreenState extends State<PlantingDetailScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Detalji sadnje')),
+      appBar: const AppTopBar(title: 'Detalji sadnje'),
       body: _buildBody(),
     );
   }

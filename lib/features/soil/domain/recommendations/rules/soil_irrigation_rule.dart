@@ -1,5 +1,5 @@
+import '../../../../../shared/formatters/decimal_format.dart';
 import '../../soil_record.dart';
-import '../decimal_format.dart';
 import '../soil_recommendation.dart';
 import '../soil_recommendation_rule.dart';
 import '../soil_thresholds.dart';

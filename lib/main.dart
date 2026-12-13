@@ -4,37 +4,45 @@ import 'package:cloud_firestore/cloud_firestore.dart' show FirebaseFirestore;
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'app/app.dart';
+import 'app/app_dependencies.dart';
+import 'app/firebase_error_app.dart';
 import 'app/firebase_setup.dart';
 import 'app/routes.dart';
 import 'features/auth/data/firebase_auth_service.dart';
+import 'features/crops/data/firestore_crop_data_source.dart';
 import 'features/notes/data/firestore_note_repository.dart';
+import 'features/plantings/data/firestore_planting_repository.dart';
+import 'features/plots/data/firestore_plot_repository.dart';
 import 'features/profile/data/firestore_profile_repository.dart';
+import 'features/soil/data/firestore_soil_repository.dart';
 import 'features/tasks/data/realtime_task_repository.dart';
+import 'features/weather/data/open_meteo_weather_repository.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   try {
     final firebaseAuth = await initializeFirebase();
-
-    debugPrint('Firebase uspješno inicijaliziran.');
-
-    final authService = FirebaseAuthService(auth: firebaseAuth);
     final firestore = FirebaseFirestore.instanceFor(app: firebaseAuth.app);
-    final profileRepository = FirestoreProfileRepository(firestore: firestore);
-    final currentUser = authService.currentUser;
-    final initialRoute = currentUser != null ? AppRoutes.home : AppRoutes.login;
+    final dependencies = AppDependencies(
+      authService: FirebaseAuthService(auth: firebaseAuth),
+      profileRepository: FirestoreProfileRepository(firestore: firestore),
+      taskRepository: RealtimeTaskRepository(
+        FirebaseDatabase.instanceFor(app: firebaseAuth.app),
+      ),
+      noteRepository: FirestoreNoteRepository(firestore: firestore),
+      plotRepository: FirestorePlotRepository(firestore: firestore),
+      soilRepository: FirestoreSoilRepository(firestore: firestore),
+      plantingRepository: FirestorePlantingRepository(firestore: firestore),
+      cropDataSource: FirestoreCropDataSource(firestore: firestore),
+      weatherRepository: OpenMeteoWeatherRepository(),
+    );
+    final initialRoute = dependencies.authService.currentUser != null
+        ? AppRoutes.home
+        : AppRoutes.login;
 
     runApp(
-      AgriSmartGuideApp(
-        initialRoute: initialRoute,
-        authService: authService,
-        profileRepository: profileRepository,
-        taskRepository: RealtimeTaskRepository(
-          FirebaseDatabase.instanceFor(app: firebaseAuth.app),
-        ),
-        noteRepository: FirestoreNoteRepository(firestore: firestore),
-      ),
+      AgriSmartGuideApp(initialRoute: initialRoute, dependencies: dependencies),
     );
   } on FirebaseException catch (e) {
     debugPrint('Firebase initialization error: ${e.code} - ${e.message}');
@@ -48,43 +56,5 @@ Future<void> main() async {
     }
 
     runApp(const FirebaseErrorApp());
-  }
-}
-
-class FirebaseErrorApp extends StatelessWidget {
-  const FirebaseErrorApp({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      home: Scaffold(
-        body: SafeArea(
-          child: Center(
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: const [
-                  Icon(Icons.error_outline, color: Colors.red, size: 64),
-                  SizedBox(height: 20),
-                  Text(
-                    'Pogreška pri pokretanju aplikacije',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-                  ),
-                  SizedBox(height: 12),
-                  Text(
-                    'Firebase servisi nisu dostupni. '
-                    'Pokušajte ponovno pokrenuti aplikaciju.',
-                    textAlign: TextAlign.center,
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
   }
 }
