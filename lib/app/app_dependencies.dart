@@ -7,6 +7,7 @@ import '../features/profile/domain/profile_repository.dart';
 import '../features/soil/domain/soil_repository.dart';
 import '../features/tasks/domain/task_repository.dart';
 import '../features/weather/domain/weather_repository.dart';
+import '../features/harvest/domain/harvest_repository.dart';
 
 class AppDependencies {
   const AppDependencies({
@@ -19,6 +20,7 @@ class AppDependencies {
     required this.plantingRepository,
     required this.cropDataSource,
     required this.weatherRepository,
+    required this.harvestRepository,
   });
 
   final AuthService authService;
@@ -30,4 +32,5 @@ class AppDependencies {
   final PlantingRepository plantingRepository;
   final CropCatalogDataSource cropDataSource;
   final WeatherRepository weatherRepository;
+  final HarvestRepository harvestRepository;
 }

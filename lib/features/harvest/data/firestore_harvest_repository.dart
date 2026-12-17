@@ -17,7 +17,6 @@ class FirestoreHarvestRepository implements HarvestRepository {
   Stream<List<Harvest>> watchHarvests(String ownerId) {
     return _harvestsCollection
         .where('ownerId', isEqualTo: ownerId)
-        .orderBy('harvestedAt', descending: true)
         .snapshots()
         .map(
           (snapshot) => snapshot.docs.map((doc) {
@@ -32,7 +31,6 @@ class FirestoreHarvestRepository implements HarvestRepository {
       }).toList(),
     );
   }
-
 
 
   @override
