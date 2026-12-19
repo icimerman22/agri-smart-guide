@@ -14,6 +14,7 @@ import '../../plots/domain/plot_model.dart';
 import '../../plots/domain/plot_repository.dart';
 import '../domain/harvest_repository.dart';
 import 'harvest_form_screen.dart';
+import 'yield_overview_screen.dart';
 
 enum _HarvestPeriodFilter {
   all('Sva razdoblja'),
@@ -419,6 +420,31 @@ class _HarvestListScreenState extends State<HarvestListScreen> {
           appBar: AppTopBar(title: title),
           body: Column(
             children: [
+
+              Padding(
+                padding: AppSpace.page,
+                child: SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    icon: const Icon(Icons.bar_chart),
+                    label: const Text('Pregled prinosa'),
+                    onPressed: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => YieldOverviewScreen(
+                            ownerId: user.uid,
+                            harvests: baseHarvests,
+                            plantings: data.plantings,
+                            plots: data.plots,
+                            crops: data.crops,
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ),
+
               _buildFiltersCard(
                 plots: data.plots,
                 crops: data.crops,
