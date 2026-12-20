@@ -7,6 +7,7 @@ import '../../weather/domain/weather_code_mapper.dart';
 import '../../recommendations/domain/weather_recommendation_service.dart';
 import '../domain/dashboard_overview.dart';
 import 'dashboard_cards.dart';
+import 'latest_value_stream.dart';
 
 class Dashboard extends StatefulWidget {
   const Dashboard({
@@ -23,21 +24,41 @@ class Dashboard extends StatefulWidget {
     required this.onTask,
     required this.onNote,
     required this.onPlantings,
+    required this.onHarvests,
+    required this.onTasks,
   });
   final AppDependencies dependencies;
   final String uid, location, name;
   final Future<WeatherForecast>? forecast;
   final VoidCallback onWeather, onRefresh, onToday, onPlot, onTask, onNote;
 
-  /// ASG-21: otvaranje "Moje sadnje".
-  final VoidCallback onPlantings;
+  /// ASG-21: otvaranje "Moje sadnje", popisa berbi i kartice Zadaci.
+  final VoidCallback onPlantings, onHarvests, onTasks;
   @override
   State<Dashboard> createState() => _DashboardState();
 }
 
 class _DashboardState extends State<Dashboard> {
-  late var tasks = widget.dependencies.taskRepository.watchTasks(widget.uid);
+  // ASG-21: kartica zadataka i kartica nedavnih aktivnosti dijele jednu
+  // pretplatu na zadatke.
+  late var taskFeed = LatestValueStream(
+    widget.dependencies.taskRepository.watchTasks(widget.uid),
+  );
+  Stream<List<FarmTask>> get tasks => taskFeed.stream;
   final saving = <String>{};
+
+  void reloadTasks() => setState(() {
+    taskFeed.dispose();
+    taskFeed = LatestValueStream(
+      widget.dependencies.taskRepository.watchTasks(widget.uid),
+    );
+  });
+
+  @override
+  void dispose() {
+    taskFeed.dispose();
+    super.dispose();
+  }
 
   Future<void> toggle(FarmTask task) async {
     if (saving.contains(task.id) ||
@@ -129,14 +150,7 @@ class _DashboardState extends State<Dashboard> {
             stream: tasks,
             builder: (context, snapshot) {
               if (snapshot.hasError) {
-                return AppMessage(
-                  'Zadaci nisu dostupni.',
-                  retry: () => setState(
-                    () => tasks = widget.dependencies.taskRepository.watchTasks(
-                      widget.uid,
-                    ),
-                  ),
-                );
+                return AppMessage('Zadaci nisu dostupni.', retry: reloadTasks);
               }
               if (!snapshot.hasData) return const AppLoading();
               final today = DashboardOverview.upcomingTasks(
@@ -194,6 +208,19 @@ class _DashboardState extends State<Dashboard> {
           plantingRepository: widget.dependencies.plantingRepository,
           cropDataSource: widget.dependencies.cropDataSource,
           onOpen: widget.onPlantings,
+        ),
+        RecentActivityCard(
+          ownerId: widget.uid,
+          tasks: tasks,
+          onRetryTasks: reloadTasks,
+          plantingRepository: widget.dependencies.plantingRepository,
+          harvestRepository: widget.dependencies.harvestRepository,
+          cropDataSource: widget.dependencies.cropDataSource,
+          onOpen: (type) => switch (type) {
+            ActivityType.harvest => widget.onHarvests(),
+            ActivityType.planting => widget.onPlantings(),
+            ActivityType.taskCompleted => widget.onTasks(),
+          },
         ),
         const SectionHeading('Brzi unos'),
         LayoutBuilder(

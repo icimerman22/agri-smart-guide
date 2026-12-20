@@ -1,5 +1,7 @@
+import 'package:agri_smart_guide/features/harvest/domain/harvest_repository.dart';
 import 'package:agri_smart_guide/features/plantings/domain/planting_repository.dart';
 import 'package:agri_smart_guide/shared/models/farm_task.dart';
+import 'package:agri_smart_guide/shared/models/harvest.dart';
 import 'package:agri_smart_guide/shared/models/planting.dart';
 import 'package:cloud_firestore/cloud_firestore.dart' show Timestamp;
 
@@ -27,6 +29,23 @@ Planting planting(
     updatedAt: at,
   );
 }
+
+Harvest harvest(
+  String id, {
+  required String plantingId,
+  required DateTime at,
+  double kg = 10,
+}) => Harvest(
+  id: id,
+  ownerId: 'alice',
+  parcelId: 'p1',
+  plantingId: plantingId,
+  harvestedAt: ts(at),
+  quantityKg: kg,
+  areaHaAtHarvest: 1,
+  note: '',
+  createdAt: ts(at),
+);
 
 FarmTask task(
   String id, {
@@ -56,6 +75,19 @@ class FakePlantings implements PlantingRepository {
 
   @override
   Stream<List<Planting>> watchPlantings(String ownerId) =>
+      fail ? Stream.error(StateError('offline')) : Stream.value(items);
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
+}
+
+class FakeHarvests implements HarvestRepository {
+  FakeHarvests([this.items = const [], this.fail = false]);
+  final List<Harvest> items;
+  bool fail;
+
+  @override
+  Stream<List<Harvest>> watchHarvests(String ownerId) =>
       fail ? Stream.error(StateError('offline')) : Stream.value(items);
 
   @override

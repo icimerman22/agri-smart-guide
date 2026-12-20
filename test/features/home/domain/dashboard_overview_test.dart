@@ -81,4 +81,57 @@ void main() {
       expect(result.single.name, DashboardOverview.unknownCrop);
     });
   });
+
+  group('recentActivities', () {
+    test('mixes harvests, plantings and completed tasks, newest first', () {
+      final result = DashboardOverview.recentActivities(
+        harvests: [
+          harvest('h', plantingId: 'p', at: DateTime(2026, 12, 18), kg: 12.5),
+        ],
+        plantings: [planting('p', plantedAt: DateTime(2026, 9, 1))],
+        tasks: [
+          task(
+            't',
+            due: DateTime(2026, 12, 19),
+            title: 'Zaliti',
+            completed: true,
+            completedAt: DateTime(2026, 12, 19, 8),
+          ),
+          task('open', due: DateTime(2026, 12, 20)),
+        ],
+        cropNames: {'tomato': 'Rajčica'},
+      );
+      expect(result.map((a) => a.title), [
+        'Dovršen zadatak · Zaliti',
+        'Berba · Rajčica',
+        'Sadnja · Rajčica',
+      ]);
+      expect(result[1].detail, '12,5 kg');
+      expect(result.map((a) => a.type), [
+        ActivityType.taskCompleted,
+        ActivityType.harvest,
+        ActivityType.planting,
+      ]);
+    });
+
+    test('returns at most five activities', () {
+      final result = DashboardOverview.recentActivities(
+        harvests: [
+          for (var d = 1; d <= 7; d++)
+            harvest('h$d', plantingId: 'x', at: DateTime(2026, 12, d)),
+        ],
+        plantings: const [],
+        tasks: const [],
+        cropNames: const {},
+      );
+      expect(result, hasLength(5));
+      expect(result.first.date.day, 7);
+    });
+  });
+
+  test('formatKg uses a decimal comma and drops trailing zeros', () {
+    expect(DashboardOverview.formatKg(12), '12');
+    expect(DashboardOverview.formatKg(12.5), '12,5');
+    expect(DashboardOverview.formatKg(0.25), '0,25');
+  });
 }

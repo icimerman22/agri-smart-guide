@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../../../shared/models/crop.dart';
+import '../../../shared/models/farm_task.dart';
+import '../../../shared/models/harvest.dart';
 import '../../../shared/models/planting.dart';
 import '../../../shared/widgets/app_components.dart';
 import '../../crops/domain/crop_catalog_data_source.dart';
+import '../../harvest/domain/harvest_repository.dart';
 import '../../plantings/domain/planting_repository.dart';
 import '../../weather/domain/weather_code_mapper.dart';
 import '../../weather/domain/weather_model.dart';
@@ -12,11 +15,14 @@ import '../domain/dashboard_overview.dart';
 /// Ključevi za widget testove kartica početne ploče.
 abstract final class DashboardKeys {
   static const activeCrops = Key('dashboard-active-crops');
+  static const recentActivity = Key('dashboard-recent-activity');
   static const forecastDays = Key('dashboard-forecast-days');
 }
 
 abstract final class DashboardFormat {
   static const _weekdays = ['Pon', 'Uto', 'Sri', 'Čet', 'Pet', 'Sub', 'Ned'];
+
+  static String date(DateTime d) => '${d.day}.${d.month}.${d.year}.';
 
   static String weekday(DateTime d) => _weekdays[d.weekday - 1];
 
@@ -187,6 +193,139 @@ class _ActiveCropsCardState extends State<ActiveCropsCard> {
                   ],
                 );
               },
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Kartica zadnjih pet aktivnosti korisnika (ASG-138).
+class RecentActivityCard extends StatefulWidget {
+  const RecentActivityCard({
+    super.key,
+    required this.ownerId,
+    required this.tasks,
+    required this.plantingRepository,
+    required this.harvestRepository,
+    required this.cropDataSource,
+    required this.onOpen,
+    this.onRetryTasks,
+  });
+
+  final String ownerId;
+
+  /// Zadaci dolaze od ploče, koja ih dijeli s karticom zadataka.
+  final Stream<List<FarmTask>> tasks;
+
+  /// Ponovno učitava zajednički tok zadataka nakon greške.
+  final VoidCallback? onRetryTasks;
+  final PlantingRepository plantingRepository;
+  final HarvestRepository harvestRepository;
+  final CropCatalogDataSource cropDataSource;
+
+  /// Otvara zaslon koji pripada vrsti aktivnosti.
+  final void Function(ActivityType type) onOpen;
+
+  @override
+  State<RecentActivityCard> createState() => _RecentActivityCardState();
+}
+
+class _RecentActivityCardState extends State<RecentActivityCard> {
+  late Stream<List<Harvest>> harvests;
+  late Stream<List<Planting>> plantings;
+  late final Future<List<Crop>> catalog = widget.cropDataSource.loadCrops();
+
+  @override
+  void initState() {
+    super.initState();
+    _watch();
+  }
+
+  void _watch() {
+    harvests = widget.harvestRepository.watchHarvests(widget.ownerId);
+    plantings = widget.plantingRepository.watchPlantings(widget.ownerId);
+  }
+
+  void _retry() {
+    setState(_watch);
+    widget.onRetryTasks?.call();
+  }
+
+  static IconData _icon(ActivityType type) => switch (type) {
+    ActivityType.harvest => Icons.agriculture_outlined,
+    ActivityType.planting => Icons.grass,
+    ActivityType.taskCompleted => Icons.task_alt,
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final error = AppMessage('Aktivnosti nisu dostupne.', retry: _retry);
+    return Column(
+      key: DashboardKeys.recentActivity,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SectionHeading('Nedavne aktivnosti'),
+        AppCard(
+          margin: EdgeInsets.zero,
+          padding: const EdgeInsets.symmetric(vertical: AppSpace.sm),
+          child: FutureBuilder<List<Crop>>(
+            future: catalog,
+            builder: (context, crops) => StreamBuilder<List<Harvest>>(
+              stream: harvests,
+              builder: (context, h) => StreamBuilder<List<Planting>>(
+                stream: plantings,
+                builder: (context, p) => StreamBuilder<List<FarmTask>>(
+                  stream: widget.tasks,
+                  builder: (context, t) {
+                    if (h.hasError || p.hasError || t.hasError) return error;
+                    if (!h.hasData ||
+                        !p.hasData ||
+                        !t.hasData ||
+                        crops.connectionState != ConnectionState.done) {
+                      return const AppLoading();
+                    }
+                    final items = DashboardOverview.recentActivities(
+                      harvests: h.requireData,
+                      plantings: p.requireData,
+                      tasks: t.requireData,
+                      cropNames: cropNamesOf(crops.data),
+                    );
+                    if (items.isEmpty) {
+                      return const AppMessage(
+                        'Još nema zabilježenih aktivnosti.',
+                        icon: Icons.history,
+                      );
+                    }
+                    return Column(
+                      children: [
+                        for (final item in items)
+                          ListTile(
+                            dense: true,
+                            leading: Icon(
+                              _icon(item.type),
+                              color: Theme.of(context).colorScheme.primary,
+                            ),
+                            title: Text(
+                              item.title,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            subtitle: Text(
+                              [
+                                if (item.detail != null) item.detail!,
+                                DashboardFormat.date(item.date),
+                              ].join(' · '),
+                            ),
+                            trailing: const Icon(Icons.chevron_right),
+                            onTap: () => widget.onOpen(item.type),
+                          ),
+                      ],
+                    );
+                  },
+                ),
+              ),
             ),
           ),
         ),

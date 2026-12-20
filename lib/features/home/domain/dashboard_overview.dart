@@ -1,4 +1,5 @@
 import '../../../shared/models/farm_task.dart';
+import '../../../shared/models/harvest.dart';
 import '../../../shared/models/planting.dart';
 import '../../plantings/domain/planting_stage.dart';
 import '../../weather/domain/weather_model.dart';
@@ -10,6 +11,7 @@ import '../../weather/domain/weather_model.dart';
 abstract final class DashboardOverview {
   static const upcomingTaskDays = 7;
   static const forecastDays = 3;
+  static const recentActivityLimit = 5;
 
   /// Zadaci s rokom od danas do uključivo šestog dana nakon danas.
   /// Nedovršeni idu prije dovršenih, a unutar toga po roku.
@@ -65,7 +67,49 @@ abstract final class DashboardOverview {
     return result;
   }
 
+  /// Zadnjih pet aktivnosti korisnika: berbe, sadnje i dovršeni zadaci,
+  /// od najnovije prema starijima.
+  static List<RecentActivity> recentActivities({
+    required List<Harvest> harvests,
+    required List<Planting> plantings,
+    required List<FarmTask> tasks,
+    required Map<String, String> cropNames,
+  }) {
+    final cropOfPlanting = {for (final p in plantings) p.id: p.cropId};
+    String cropName(String? cropId) => cropNames[cropId] ?? unknownCrop;
+    final items = <RecentActivity>[
+      for (final h in harvests)
+        RecentActivity(
+          type: ActivityType.harvest,
+          date: h.harvestedAt.toDate(),
+          title: 'Berba · ${cropName(cropOfPlanting[h.plantingId])}',
+          detail: '${formatKg(h.quantityKg)} kg',
+        ),
+      for (final p in plantings)
+        RecentActivity(
+          type: ActivityType.planting,
+          date: p.plantedAt.toDate(),
+          title: 'Sadnja · ${cropName(p.cropId)}',
+        ),
+      for (final t in tasks.where((t) => t.isCompleted))
+        RecentActivity(
+          type: ActivityType.taskCompleted,
+          date: (t.completedAt ?? t.updatedAt).toDate(),
+          title: 'Dovršen zadatak · ${t.title}',
+        ),
+    ]..sort((a, b) => b.date.compareTo(a.date));
+    return items.take(recentActivityLimit).toList();
+  }
+
   static const unknownCrop = 'Nepoznata kultura';
+
+  /// 12.0 -> "12", 12.5 -> "12,5" (hrvatski decimalni zarez).
+  static String formatKg(double value) {
+    final text = value == value.roundToDouble()
+        ? value.toStringAsFixed(0)
+        : value.toStringAsFixed(2).replaceFirst(RegExp(r'0$'), '');
+    return text.replaceAll('.', ',');
+  }
 }
 
 class ActiveCrop {
@@ -80,4 +124,20 @@ class ActiveCrop {
 
   /// Faza rasta; postoji samo kad kultura ima jednu sadnju.
   final String? stage;
+}
+
+enum ActivityType { harvest, planting, taskCompleted }
+
+class RecentActivity {
+  const RecentActivity({
+    required this.type,
+    required this.date,
+    required this.title,
+    this.detail,
+  });
+
+  final ActivityType type;
+  final DateTime date;
+  final String title;
+  final String? detail;
 }
