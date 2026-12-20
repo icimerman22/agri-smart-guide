@@ -5,6 +5,8 @@ import '../../../shared/widgets/app_components.dart';
 import '../../weather/domain/weather_model.dart';
 import '../../weather/domain/weather_code_mapper.dart';
 import '../../recommendations/domain/weather_recommendation_service.dart';
+import '../domain/dashboard_overview.dart';
+import 'dashboard_cards.dart';
 
 class Dashboard extends StatefulWidget {
   const Dashboard({
@@ -25,6 +27,7 @@ class Dashboard extends StatefulWidget {
   final String uid, location, name;
   final Future<WeatherForecast>? forecast;
   final VoidCallback onWeather, onRefresh, onToday, onPlot, onTask, onNote;
+
   @override
   State<Dashboard> createState() => _DashboardState();
 }
@@ -111,7 +114,7 @@ class _DashboardState extends State<Dashboard> {
           },
         ),
         SectionHeading(
-          'Današnji zadaci',
+          'Zadaci za 7 dana',
           action: TextButton(
             onPressed: widget.onToday,
             child: const Text('Prikaži sve'),
@@ -133,12 +136,13 @@ class _DashboardState extends State<Dashboard> {
                 );
               }
               if (!snapshot.hasData) return const AppLoading();
-              final today = snapshot.requireData
-                  .where((t) => DateUtils.isSameDay(now, t.dueDate))
-                  .toList();
+              final today = DashboardOverview.upcomingTasks(
+                snapshot.requireData,
+                now,
+              );
               if (today.isEmpty) {
                 return const AppMessage(
-                  'Danas nema planiranih zadataka.',
+                  'Nema zadataka u sljedećih 7 dana.',
                   icon: Icons.event_available_outlined,
                 );
               }
@@ -156,10 +160,7 @@ class _DashboardState extends State<Dashboard> {
                     borderRadius: BorderRadius.circular(AppSpace.sm),
                     minHeight: 6,
                   ),
-                  for (final t in [
-                    ...today.where((t) => !t.isCompleted),
-                    ...today.where((t) => t.isCompleted),
-                  ].take(3))
+                  for (final t in today.take(5))
                     CheckboxListTile(
                       key: ValueKey(t.id),
                       contentPadding: EdgeInsets.zero,
@@ -174,6 +175,7 @@ class _DashboardState extends State<Dashboard> {
                               )
                             : null,
                       ),
+                      subtitle: Text(DashboardFormat.dueLabel(t.dueDate, now)),
                       value: t.isCompleted,
                       onChanged: saving.contains(t.id)
                           ? null
@@ -326,6 +328,10 @@ class _WeatherCard extends StatelessWidget {
                         ],
                       ),
                     ),
+                  const SizedBox(height: AppSpace.md),
+                  Divider(color: colors.onSecondary.withValues(alpha: .25)),
+                  const SizedBox(height: AppSpace.sm),
+                  ForecastDaysRow(forecast: forecast),
                   if (advice != null) ...[
                     const SizedBox(height: AppSpace.md),
                     Divider(color: colors.onSecondary.withValues(alpha: .25)),
