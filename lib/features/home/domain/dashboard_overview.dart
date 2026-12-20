@@ -1,4 +1,6 @@
 import '../../../shared/models/farm_task.dart';
+import '../../../shared/models/planting.dart';
+import '../../plantings/domain/planting_stage.dart';
 import '../../weather/domain/weather_model.dart';
 
 /// Pravila za odabir podataka na početnoj nadzornoj ploči (ASG-21).
@@ -40,4 +42,42 @@ abstract final class DashboardOverview {
           ..sort((a, b) => a.date.compareTo(b.date));
     return days.take(forecastDays).toList();
   }
+
+  /// Kulture u uzgoju, iz aktivnih sadnji grupiranih po kulturi.
+  static List<ActiveCrop> activeCrops(
+    List<Planting> plantings,
+    Map<String, String> cropNames,
+  ) {
+    final byCrop = <String, List<Planting>>{};
+    for (final p in plantings.where((p) => p.status == PlantingStatus.active)) {
+      byCrop.putIfAbsent(p.cropId, () => []).add(p);
+    }
+    final result = [
+      for (final entry in byCrop.entries)
+        ActiveCrop(
+          name: cropNames[entry.key] ?? unknownCrop,
+          plantingCount: entry.value.length,
+          stage: entry.value.length == 1
+              ? PlantingStage.labelOf(entry.value.single.stage)
+              : null,
+        ),
+    ]..sort((a, b) => a.name.compareTo(b.name));
+    return result;
+  }
+
+  static const unknownCrop = 'Nepoznata kultura';
+}
+
+class ActiveCrop {
+  const ActiveCrop({
+    required this.name,
+    required this.plantingCount,
+    this.stage,
+  });
+
+  final String name;
+  final int plantingCount;
+
+  /// Faza rasta; postoji samo kad kultura ima jednu sadnju.
+  final String? stage;
 }

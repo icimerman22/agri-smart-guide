@@ -357,6 +357,7 @@ class _HomeScreenState extends State<HomeScreen> {
               },
               onTask: newTask,
               onNote: newNote,
+              onPlantings: () => open(plantings()),
               onPlot: () => open(
                 PlotFormScreen(
                   authService: authService,

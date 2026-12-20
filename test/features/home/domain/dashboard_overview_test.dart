@@ -58,4 +58,27 @@ void main() {
       );
     });
   });
+
+  group('activeCrops', () {
+    test('groups active plantings by crop and skips completed ones', () {
+      final result = DashboardOverview.activeCrops(
+        [
+          planting('a', cropId: 'tomato', stage: 'flowering'),
+          planting('b', cropId: 'potato'),
+          planting('c', cropId: 'potato'),
+          planting('d', cropId: 'carrot', status: 'completed'),
+        ],
+        {'tomato': 'Rajčica', 'potato': 'Krumpir', 'carrot': 'Mrkva'},
+      );
+      expect(result.map((c) => c.name), ['Krumpir', 'Rajčica']);
+      expect(result.first.plantingCount, 2);
+      expect(result.first.stage, isNull);
+      expect(result.last.stage, 'Cvatnja');
+    });
+
+    test('uses a placeholder when the crop is not in the catalog', () {
+      final result = DashboardOverview.activeCrops([planting('a')], {});
+      expect(result.single.name, DashboardOverview.unknownCrop);
+    });
+  });
 }

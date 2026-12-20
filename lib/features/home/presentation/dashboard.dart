@@ -22,12 +22,15 @@ class Dashboard extends StatefulWidget {
     required this.onPlot,
     required this.onTask,
     required this.onNote,
+    required this.onPlantings,
   });
   final AppDependencies dependencies;
   final String uid, location, name;
   final Future<WeatherForecast>? forecast;
   final VoidCallback onWeather, onRefresh, onToday, onPlot, onTask, onNote;
 
+  /// ASG-21: otvaranje "Moje sadnje".
+  final VoidCallback onPlantings;
   @override
   State<Dashboard> createState() => _DashboardState();
 }
@@ -185,6 +188,12 @@ class _DashboardState extends State<Dashboard> {
               );
             },
           ),
+        ),
+        ActiveCropsCard(
+          ownerId: widget.uid,
+          plantingRepository: widget.dependencies.plantingRepository,
+          cropDataSource: widget.dependencies.cropDataSource,
+          onOpen: widget.onPlantings,
         ),
         const SectionHeading('Brzi unos'),
         LayoutBuilder(
