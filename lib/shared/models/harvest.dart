@@ -78,4 +78,27 @@ class Harvest {
     'note': note,
     'createdAt': createdAt,
   };
+  Harvest copyWith({
+    String? id,
+    String? ownerId,
+    String? parcelId,
+    String? plantingId,
+    Timestamp? harvestedAt,
+    double? quantityKg,
+    double? areaHaAtHarvest,
+    String? note,
+    Timestamp? createdAt,
+  }) {
+    return Harvest(
+      id: id ?? this.id,
+      ownerId: ownerId ?? this.ownerId,
+      parcelId: parcelId ?? this.parcelId,
+      plantingId: plantingId ?? this.plantingId,
+      harvestedAt: harvestedAt ?? this.harvestedAt,
+      quantityKg: quantityKg ?? this.quantityKg,
+      areaHaAtHarvest: areaHaAtHarvest ?? this.areaHaAtHarvest,
+      note: note ?? this.note,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
 }

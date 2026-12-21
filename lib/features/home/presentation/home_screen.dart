@@ -26,6 +26,7 @@ import '../../plots/presentation/plot_list_screen.dart';
 import '../../tasks/presentation/task_list_screen.dart';
 import '../../weather/presentation/weather_screen.dart';
 import '../../soil/presentation/soil_records_screen.dart';
+import '../../harvest/presentation/harvest_list_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key, required this.dependencies});
@@ -121,6 +122,14 @@ class _HomeScreenState extends State<HomeScreen> {
     soilRepository: d.soilRepository,
     parcelId: id,
   );
+  Widget harvests([String? id]) => HarvestListScreen(
+    authService: authService,
+    plotRepository: d.plotRepository,
+    plantingRepository: d.plantingRepository,
+    harvestRepository: d.harvestRepository,
+    cropDataSource: d.cropDataSource,
+    parcelId: id,
+  );
 
   Widget plotActions(Plot plot) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
@@ -206,6 +215,11 @@ class _HomeScreenState extends State<HomeScreen> {
                 key: NoteKeys.openNoteList,
                 onTap: () => open(notes()),
               ),
+              AppMenuTile(
+                Icons.agriculture_outlined,
+                'Berba i prinos',
+                onTap: () => open(harvests()),
+              ),
             ],
           ),
         ),
@@ -243,7 +257,6 @@ class _HomeScreenState extends State<HomeScreen> {
                 Icons.satellite_alt_outlined,
                 'Stanje vegetacije (NDVI)',
               ),
-              AppMenuTile(Icons.agriculture_outlined, 'Berba i prinos'),
               AppMenuTile(Icons.loop, 'Plodored'),
               AppMenuTile(Icons.bar_chart, 'Statistika'),
               AppMenuTile(Icons.notifications_outlined, 'Obavijesti'),
@@ -344,6 +357,9 @@ class _HomeScreenState extends State<HomeScreen> {
               },
               onTask: newTask,
               onNote: newNote,
+              onPlantings: () => open(plantings()),
+              onHarvests: () => open(harvests()),
+              onTasks: () => select(2),
               onPlot: () => open(
                 PlotFormScreen(
                   authService: authService,

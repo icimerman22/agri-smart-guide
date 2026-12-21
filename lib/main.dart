@@ -10,6 +10,7 @@ import 'app/firebase_setup.dart';
 import 'app/routes.dart';
 import 'features/auth/data/firebase_auth_service.dart';
 import 'features/crops/data/firestore_crop_data_source.dart';
+import 'features/harvest/data/firestore_harvest_repository.dart';
 import 'features/notes/data/firestore_note_repository.dart';
 import 'features/plantings/data/firestore_planting_repository.dart';
 import 'features/plots/data/firestore_plot_repository.dart';
@@ -36,6 +37,7 @@ Future<void> main() async {
       plantingRepository: FirestorePlantingRepository(firestore: firestore),
       cropDataSource: FirestoreCropDataSource(firestore: firestore),
       weatherRepository: OpenMeteoWeatherRepository(),
+      harvestRepository: FirestoreHarvestRepository(),
     );
     final initialRoute = dependencies.authService.currentUser != null
         ? AppRoutes.home
